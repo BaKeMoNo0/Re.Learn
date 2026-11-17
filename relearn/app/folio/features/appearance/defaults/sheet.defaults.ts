@@ -3,10 +3,10 @@ import type {
     ColorStyle,
     TypographyStyle,
     LayoutStyle
-} from "./appearance.types";
+} from "../appearance.types";
 
 
-export const defaultColors: ColorStyle = {
+export const defaultSheetColors: ColorStyle = {
     color: "#454536",
     background: {
         type: "color",
@@ -18,7 +18,7 @@ export const defaultColors: ColorStyle = {
     borderColor: "#2c2c2b",
 };
 
-export const defaultTypography: TypographyStyle = {
+export const defaultSheetTypography: TypographyStyle = {
     fontFamily: "Arial",
     fontSize: 16,
     fontWeight: 400,
@@ -31,7 +31,7 @@ export const defaultTypography: TypographyStyle = {
     letterSpacing: 0,
 };
 
-export const defaultLayout: LayoutStyle = {
+export const defaultSheetLayout: LayoutStyle = {
     width: 0,
     height: 0,
     padding: 20,
@@ -39,8 +39,12 @@ export const defaultLayout: LayoutStyle = {
     borderRadius: 12,
 };
 
-export const defaultAppearance: Appearance = {
-    colors: defaultColors,
-    typography: defaultTypography,
-    layout: defaultLayout,
+export const defaultSheetAppearance: Appearance = {
+    colors: defaultSheetColors,
+    typography: defaultSheetTypography,
+    layout: defaultSheetLayout,
 };
+
+export function createDefaultSheetAppearance(): Appearance {
+    return structuredClone(defaultSheetAppearance);
+}

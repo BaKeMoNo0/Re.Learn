@@ -1,15 +1,17 @@
 "use client";
 
 import ColorPicker from "./ColorPicker";
-import type { ColorStyle } from "../../../appearance/appearance.types";
+import type { ColorStyle, AppearanceCapabilities } from "../../../appearance/appearance.types";
 
 type ColorToolbarProps = {
     colors: ColorStyle;
+    capabilities: AppearanceCapabilities["colors"];
     onChange: (colors: ColorStyle) => void;
 };
 
 export default function ColorToolbar({
     colors,
+    capabilities,
     onChange,
 }: ColorToolbarProps) {
 
@@ -36,23 +38,29 @@ export default function ColorToolbar({
         <div className="flex flex-col gap-4">
             <h3 className="font-semibold">Couleurs</h3>
 
-            <ColorPicker
-                label="Couleur du texte"
-                value={colors.color}
-                onChange={(value) => updateColor("color", value)}
-            />
+            {capabilities.color && (
+                <ColorPicker
+                    label="Couleur du texte"
+                    value={colors.color}
+                    onChange={(value) => updateColor("color", value)}
+                />
+            )}
 
-            <ColorPicker
-                label="Fond"
-                value={colors.background.color}
-                onChange={updateBackgroundColor}
-            />
+            {capabilities.background && (
+                <ColorPicker
+                    label="Fond"
+                    value={colors.background.color}
+                    onChange={updateBackgroundColor}
+                />
+            )}
 
-            <ColorPicker
-                label="Couleur de bordure"
-                value={colors.borderColor}
-                onChange={(value) => updateColor("borderColor", value)}
-            />
+            {capabilities.borderColor && (
+                <ColorPicker
+                    label="Couleur de bordure"
+                    value={colors.borderColor}
+                    onChange={(value) => updateColor("borderColor", value)}
+                />
+            )}
         </div>
     );
 }

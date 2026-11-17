@@ -1,15 +1,17 @@
 "use client";
 
 import TextStyleSettings from "./TextStyleSettings";
-import type { TypographyStyle } from "../../../appearance/appearance.types";
+import type { TypographyStyle, AppearanceCapabilities } from "../../../appearance/appearance.types";
 
 type TypographyToolbarProps = {
     typography: TypographyStyle;
+    capabilities: AppearanceCapabilities["typography"];
     onChange: (typography: TypographyStyle) => void;
 };
 
 export default function TypographyToolbar({
     typography,
+    capabilities,
     onChange,
 }: TypographyToolbarProps) {
     return (
@@ -18,6 +20,7 @@ export default function TypographyToolbar({
 
             <TextStyleSettings
                 typography={typography}
+                capabilities={capabilities}
                 onChange={onChange}
             />
         </div>

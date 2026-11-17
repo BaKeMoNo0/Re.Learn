@@ -1,4 +1,4 @@
-import { SelectionScope } from "../editor/selection/selection.types";
+import type { SelectionScope } from "../editor/selection/selection.types";
 
 export type BackgroundStyle = {
     type: "color" | "image";
@@ -63,4 +63,59 @@ export type AppearanceStore = {
     folio: Appearance;
     sheets: Record<string, Appearance>;
     elements: Record<string, Appearance>;
+};
+
+
+
+
+export type NumericCapability = {
+    enabled: boolean;
+    min?: number;
+    max?: number;
+    step?: number;
+};
+
+export type AppearanceCapabilities = {
+    colors: {
+        color: boolean;
+        background: {
+            color: boolean;
+            image: boolean;
+            opacity: NumericCapability;
+            size: boolean;
+        };
+        borderColor: boolean;
+    };
+
+    typography: {
+        fontFamily: boolean;
+        fontSize: NumericCapability;
+        fontWeight: boolean;
+        fontStyle: boolean;
+        lineHeight: NumericCapability;
+        textAlign: boolean;
+        textDecorationLine: boolean;
+        textDecorationStyle: boolean;
+        textDecorationColor: boolean;
+        letterSpacing: NumericCapability;
+    };
+
+    layout: {
+        width: NumericCapability;
+        height: NumericCapability;
+        padding: NumericCapability;
+        margin: NumericCapability;
+        borderRadius: NumericCapability;
+    };
+};
+
+
+
+
+
+export type AppearanceConfig = {
+    folio: AppearanceCapabilities;
+    sheet: AppearanceCapabilities;
+    pageNavigation: AppearanceCapabilities;
+    floatingToolbar: AppearanceCapabilities;
 };

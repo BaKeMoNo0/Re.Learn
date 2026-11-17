@@ -107,9 +107,14 @@ export default function Folio() {
 
             <ToolbarManager     
                 controlsContainer={controlsContainer} 
+
                 colorsAppearance={appearance.colorToolbar}
                 typographyAppearance={appearance.typographyToolbar}
                 layoutAppearance={appearance.layoutToolbar}
+
+                targetAppearance={appearance.targetAppearance}
+                targetCapabilities={appearance.targetCapabilities}
+
                 onColorsChange={appearance.updateColors}
                 onTypographyChange={appearance.updateTypography}
                 onLayoutChange={appearance.updateLayout}

@@ -5,12 +5,18 @@ import { useCallback, useMemo } from "react";
 
 import useAppearance from "./useAppearance";
 
-import type { AppearanceTarget } from "./appearance.types";
-import type {
-    ColorStyle,
-    LayoutStyle,
-    TypographyStyle,
+import { appearanceConfig } from "./appearance.config";
+
+import type { 
+    AppearanceTarget, 
+    ColorStyle, 
+    LayoutStyle, 
+    TypographyStyle, 
+    AppearanceCapabilities, 
 } from "./appearance.types";
+
+import type { Selection } from "../editor/selection/selection.types";
+
 import { getBackgroundStyle } from "./appearance.utils";
 
 type Props = {
@@ -19,10 +25,7 @@ type Props = {
     } | null;
     editor: {
         mode: "edit" | "customize";
-        selection: {
-            scope: string;
-            id: string;
-        } | null;
+        selection: Selection
     };
 };
 
@@ -116,6 +119,34 @@ export default function useFolioAppearance({
         return null;
     }, [editor.mode, editor.selection, activePage]);
 
+
+
+    const targetCapabilities = useMemo<AppearanceCapabilities | null>(() => {
+        if (!appearanceTarget) return null;
+
+        if (appearanceTarget.type === "folio") {
+            return appearanceConfig.folio;
+        }
+
+        if (appearanceTarget.type === "sheet") {
+            return appearanceConfig.sheet;
+        }
+
+        if (appearanceTarget.scope === "floating-toolbar") {
+            return appearanceConfig.floatingToolbar;
+        }
+
+        if (appearanceTarget.scope === "page-navigation") {
+            return appearanceConfig.pageNavigation;
+        }
+
+        return null;
+    }, [appearanceTarget]);
+
+
+    const targetAppearance = appearanceTarget ? getAppearance(appearanceTarget) : null;
+
+
     // Modifie les couleurs de la cible active.
     const handleColorsChange = useCallback(
         (colors: ColorStyle) => {
@@ -154,11 +185,14 @@ export default function useFolioAppearance({
         folio,
         sheet,
         pageNavigation,
+
         colorToolbar,
         typographyToolbar,
         layoutToolbar,
 
         appearanceTarget,
+        targetAppearance,
+        targetCapabilities,
 
         backgroundStyle,
 

@@ -2,7 +2,12 @@
 
 import { useCallback, useState } from "react";
 
-import { defaultAppearance } from "./appearance.defaults";
+import {
+    createDefaultSheetAppearance,
+    createDefaultFolioAppearance,
+    createDefaultPageNavigationAppearance,
+    createDefaultFloatingToolbarAppearance,
+} from "./defaults";
 
 import type {
     Appearance,
@@ -15,10 +20,31 @@ import type {
 
 export default function useAppearance() {
     const [store, setStore] = useState<AppearanceStore>({
-        folio: defaultAppearance,
+        folio: createDefaultFolioAppearance(),
         sheets: {},
         elements: {},
     });
+
+    function getDefaultAppearance(target: AppearanceTarget): Appearance {
+        if (target.type === "folio") {
+            return createDefaultFolioAppearance();
+        }
+
+        if (target.type === "sheet") {
+            return createDefaultSheetAppearance();
+        }
+
+        switch (target.scope) {
+            case "page-navigation":
+                return createDefaultPageNavigationAppearance();
+
+            case "floating-toolbar":
+                return createDefaultFloatingToolbarAppearance();
+
+            default:
+                return createDefaultSheetAppearance();
+        }
+    }
 
     /**
      * Récupère l'apparence correspondant à une cible.
@@ -26,19 +52,18 @@ export default function useAppearance() {
      * Si aucune apparence n'a encore été enregistrée,
      * retourne l'apparence par défaut.
      */
-    const getAppearance = useCallback(
-        (target: AppearanceTarget): Appearance => {
+    const getAppearance = useCallback((target: AppearanceTarget): Appearance => {
             if (target.type === "folio") {
                 return store.folio;
             }
 
             if (target.type === "sheet") {
-                return store.sheets[target.id] ?? defaultAppearance;
+                return store.sheets[target.id] ?? getDefaultAppearance(target);
             }
 
             const key = `${target.scope}:${target.id}`;
 
-            return store.elements[key] ?? defaultAppearance;
+            return store.elements[key] ?? getDefaultAppearance(target);
         },
         [store]
     );
@@ -62,8 +87,7 @@ export default function useAppearance() {
                 }
 
                 if (target.type === "sheet") {
-                    const currentAppearance =
-                        currentStore.sheets[target.id] ?? defaultAppearance;
+                    const currentAppearance = currentStore.sheets[target.id] ?? getDefaultAppearance(target);
 
                     return {
                         ...currentStore,
@@ -75,7 +99,7 @@ export default function useAppearance() {
                 }
 
                 const key = `${target.scope}:${target.id}`;
-                const currentAppearance = currentStore.elements[key] ?? defaultAppearance;
+                const currentAppearance = currentStore.elements[key] ?? getDefaultAppearance(target);
 
                 return {
                     ...currentStore,

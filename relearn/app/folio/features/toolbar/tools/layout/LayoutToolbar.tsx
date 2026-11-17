@@ -1,14 +1,16 @@
 "use client";
 
-import type { LayoutStyle } from "../../../appearance/appearance.types";
+import type { LayoutStyle, AppearanceCapabilities } from "../../../appearance/appearance.types";
 
 type LayoutToolbarProps = {
     layout: LayoutStyle;
+    capabilities: AppearanceCapabilities["layout"];
     onChange: (layout: LayoutStyle) => void;
 };
 
 export default function LayoutToolbar({
     layout,
+    capabilities,
     onChange,
 }: LayoutToolbarProps) {
     const update = <K extends keyof LayoutStyle>(
@@ -48,11 +50,11 @@ export default function LayoutToolbar({
         <div className="flex flex-col gap-4">
             <h3 className="font-semibold">Disposition</h3>
 
-            {renderSlider("Largeur", "width", 0, 1200)}
-            {renderSlider("Hauteur", "height", 0, 1200)}
-            {renderSlider("Marge intérieure", "padding", 0, 100)}
-            {renderSlider("Marge extérieure", "margin", 0, 100)}
-            {renderSlider("Arrondi", "borderRadius", 0, 100)}
+            {capabilities.width.enabled && (renderSlider("Largeur", "width", 0, 1200))}
+            {capabilities.height.enabled && (renderSlider("Hauteur", "height", 0, 1200))}
+            {capabilities.padding.enabled && (renderSlider("Marge intérieure", "padding", 0, 100))}
+            {capabilities.margin.enabled && (renderSlider("Marge extérieure", "margin", 0, 100))}
+            {capabilities.borderRadius.enabled && (renderSlider("Arrondi", "borderRadius", capabilities.borderRadius.min ?? 0, capabilities.borderRadius.max ?? 100))}
         </div>
     );
 }

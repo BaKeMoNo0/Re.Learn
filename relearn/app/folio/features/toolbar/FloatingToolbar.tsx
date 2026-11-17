@@ -153,47 +153,32 @@ export default function FloatingToolbar({
                         backgroundColor: appearance.colors.background.color,
                         borderColor: appearance.colors.borderColor,
                     }}
-                    className="flex min-w-0 items-start gap-2 rounded-2xl border border-[#d5d5b5] bg-[#ffffe3] p-2 shadow-lg"
+                    className={[
+                                "flex min-w-0 min-h-0 items-start gap-2 rounded-2xl border border-[#d5d5b5] bg-[#ffffe3] p-2 shadow-lg",
+                                isRight ? "flex-row-reverse" : "flex-row",
+                                ].join(" ")}
                 >
-                    {isRight && (
-                        <>  
-                            <button
-                                type="button"
-                                aria-label={`Déplacer ${label}`}
-                                title="Maintenir pour déplacer"
-                                onPointerDown={handlePointerDown}
-                                onPointerMove={handlePointerMove}
-                                onPointerUp={handlePointerUp}
-                                onPointerCancel={handlePointerUp}
-                                className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-[#85856b] hover:bg-[#e5e5ce] active:cursor-grabbing"
-                            >
-                                ⠿
-                            </button>
-                            <div data-selection-ignore>
-                                {children}
-                            </div>
-                        </>
-                    )}
-                    
-                    {!isRight && (
-                        <>
-                            <div data-selection-ignore>
-                                {children}
-                            </div>
-                            <button
-                                type="button"
-                                aria-label={`Déplacer ${label}`}
-                                title="Maintenir pour déplacer"
-                                onPointerDown={handlePointerDown}
-                                onPointerMove={handlePointerMove}
-                                onPointerUp={handlePointerUp}
-                                onPointerCancel={handlePointerUp}
-                                className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-[#85856b] hover:bg-[#e5e5ce] active:cursor-grabbing"
-                            >
-                                ⠿
-                            </button>
-                        </>
-                    )}
+                    <div
+                        data-selection-ignore
+                        className="toolbar-content min-w-0 min-h-0 overflow-y-auto overscroll-contain p-2"
+                        style={{
+                            maxHeight: "60vh",
+                        }}
+                    >
+                        {children}
+                    </div>
+                    <button
+                        type="button"
+                        aria-label={`Déplacer ${label}`}
+                        title="Maintenir pour déplacer"
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={handlePointerUp}
+                        onPointerCancel={handlePointerUp}
+                        className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-[#85856b] hover:bg-[#e5e5ce] active:cursor-grabbing"
+                    >
+                        ⠿
+                    </button>
                 </div>
             </div>
         </div>
