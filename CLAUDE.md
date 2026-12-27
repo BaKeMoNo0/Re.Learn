@@ -15,7 +15,7 @@ No test framework is set up.
 
 ## Project context
 
-Re.Learn is a personal project for relearning computer science fundamentals and turning them into interactive teaching material. The git root is the parent directory; this Next.js app is in `relearn/`. The parent `README.md` states the approach: the author deliberately limits AI use while learning and implementing, uses it afterwards to challenge choices or deepen understanding, and cares about *why* a solution fits, its limits and the alternatives.
+Re.Learn is a personal project for relearning computer science fundamentals and turning them into interactive teaching material. The Next.js app is at the repository root. `README.md` states the approach: the author deliberately limits AI use while learning and implementing, uses it afterwards to challenge choices or deepen understanding, and cares about *why* a solution fits, its limits and the alternatives.
 
 UI text and most code comments are in French; identifiers are in English.
 
@@ -50,4 +50,12 @@ Changing to a format the content doesn't fit goes through `useSheetEditor`: `pen
 
 Components shared between lessons live in `app/course/_components` and must not import from a lesson. Each lesson has its own route folder holding its page, data, and lesson-specific components.
 
-`dataRepresentation` passes its `timelineEvents.ts` to the shared `Timeline`. An event renders with `DefaultStory` unless it sets `Story` to a dedicated component from the lesson's `stories/` folder. Story components look up `details.panels` by panel id, so those ids must match the data. Since events can carry components, the lesson page must stay a client component.
+`dataRepresentation` is a roadmap of machines that together answer the opening question:
+
+- `course.ts` holds the question, and the title and answer, which must stay hidden until every step is done.
+- `steps.ts` holds the content. Each step has `rows` of scenes (`narration`, `question`, `event`, `activity`) that the shared `MangaPage` lays out as comic panels. Array order is the learning order.
+- `[step]/page.tsx` prerenders one route per step; `MachineLesson` renders it.
+- `useProgress` stores the number of completed steps in `localStorage`. It is `null` until hydration, so locked content is never decided on the server.
+- `Roadmap` has nine hardcoded positions (eight steps and the goal); add positions when adding steps.
+
+The shared `Timeline`, `timelineEvents.ts` and `stories/` are the previous version of this lesson and are no longer rendered.
