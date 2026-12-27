@@ -1,5 +1,4 @@
-
-import type { TimelineEvent } from "./TimelineEvent";
+import type { TimelineEvent } from "./timeline.types";
 import { Arrow } from "../utils/Arrow";
 
 type Props = {

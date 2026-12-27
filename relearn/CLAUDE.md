@@ -46,6 +46,8 @@ Changing to a format the content doesn't fit goes through `useSheetEditor`: `pen
 
 ### Course (`app/course`): interactive lessons
 
-Each lesson has its own route folder. `dataRepresentation` is a history timeline driven by data in `components/timeline/timelineEvents.ts` (types in `TimelineEvent.ts`). `Timeline` holds the selected event and renders `TimelineOverview` and `TimelineDetail`.
+`courses.ts` lists the lessons in learning order; `/course` shows them one question at a time.
 
-`TimelineDetail` renders events with `DefaultStory`, unless `panels/events/eventStories.ts` maps the event id to a dedicated component (`abaque` → `AbacusStory`). Story components look up `details.panels` by panel id, so those ids must match the data.
+Components shared between lessons live in `app/course/_components` and must not import from a lesson. Each lesson has its own route folder holding its page, data, and lesson-specific components.
+
+`dataRepresentation` passes its `timelineEvents.ts` to the shared `Timeline`. An event renders with `DefaultStory` unless it sets `Story` to a dedicated component from the lesson's `stories/` folder. Story components look up `details.panels` by panel id, so those ids must match the data. Since events can carry components, the lesson page must stay a client component.

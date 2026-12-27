@@ -4,16 +4,20 @@
 import { useState } from "react";
 import TimelineOverview from "./TimelineOverview";
 import TimelineDetail from "./TimelineDetail";
-import { timelineEvents } from "./timelineEvents";
+import type { TimelineEvent } from "./timeline.types";
 
-export default function Timeline() {
+type Props = {
+    events: TimelineEvent[];
+};
+
+export default function Timeline({ events }: Props) {
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
-    const selectedIndex = timelineEvents.findIndex((event) => event.id === selectedEventId);
-    const selectedEvent = timelineEvents[selectedIndex];
+    const selectedIndex = events.findIndex((event) => event.id === selectedEventId);
+    const selectedEvent = events[selectedIndex];
 
     function navigateEvent(direction: -1 | 1) {
-        const nextEvent = timelineEvents[selectedIndex + direction];
+        const nextEvent = events[selectedIndex + direction];
 
         if (nextEvent) setSelectedEventId(nextEvent.id);
     }
@@ -21,7 +25,7 @@ export default function Timeline() {
     return (
         <div className="w-full flex flex-col gap-4">
             <TimelineOverview
-                events={timelineEvents}
+                events={events}
                 selectedEventId={selectedEventId}
                 onSelect={setSelectedEventId}
             />
@@ -30,7 +34,7 @@ export default function Timeline() {
                 <TimelineDetail
                     event={selectedEvent}
                     currentIndex={selectedIndex}
-                    totalEvents={timelineEvents.length}
+                    totalEvents={events.length}
                     onPrevious={() => navigateEvent(-1)}
                     onNext={() => navigateEvent(1)}
                     onBack={() => setSelectedEventId(null)}

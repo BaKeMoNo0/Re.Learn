@@ -1,8 +1,6 @@
-import type { TimelineEvent } from "./TimelineEvent";
+import type { TimelineEvent } from "./timeline.types";
+import DefaultStory from "./DefaultStory";
 import TimelineNavigation from "./TimelineNavigation";
-
-import DefaultStory from "../panels/events/DefaultStory";
-import { eventStories } from "../panels/events/eventStories";
 
 type Props = {
     event: TimelineEvent;
@@ -14,7 +12,7 @@ type Props = {
 };
 
 export default function TimelineDetail({ event, ...navigation }: Props) {
-    const Story = eventStories[event.id] ?? DefaultStory;
+    const Story = event.Story ?? DefaultStory;
 
     return (
         <section className="

@@ -1,6 +1,5 @@
-
-import type { TimelineEvent } from "../../../timeline/TimelineEvent";
-import EventsPanel from "../../EventsPanel";
+import type { TimelineEvent } from "../../_components/timeline/timeline.types";
+import EventsPanel from "../../_components/panels/EventsPanel";
 
 type Props = {
     event: TimelineEvent;
@@ -53,8 +52,6 @@ export default function AbacusStory({ event }: Props) {
                     {japanese && (
                         <EventsPanel panel={japanese} className="max-w-90" />
                     )}
-
-                    
                 </div>
             </div>
 

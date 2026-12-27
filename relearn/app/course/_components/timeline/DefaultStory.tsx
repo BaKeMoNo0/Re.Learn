@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { TimelineEvent } from "../../timeline/TimelineEvent";
+import type { TimelineEvent } from "./timeline.types";
 
 type Props = {
     event: TimelineEvent;

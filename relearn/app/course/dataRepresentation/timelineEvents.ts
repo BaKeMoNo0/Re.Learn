@@ -1,9 +1,10 @@
-import { TimelineEvent } from "./TimelineEvent";
-
+import type { TimelineEvent } from "../_components/timeline/timeline.types";
+import AbacusStory from "./stories/AbacusStory";
 
 export const timelineEvents: TimelineEvent[] = [
     {
         id: "abaque",
+        Story: AbacusStory,
         date: "Vers 2700 av. J.-C. – XVe siècle",
         title: "Abaques",
         description: "Des instruments différents pour répondre à un même besoin : faciliter le calcul.",
