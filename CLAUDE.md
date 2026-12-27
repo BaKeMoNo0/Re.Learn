@@ -55,7 +55,8 @@ Components shared between lessons live in `app/course/_components` and must not 
 - `course.ts` holds the question, and the title and answer, which must stay hidden until every step is done.
 - `steps.ts` holds the content. Each step has `rows` of scenes (`narration`, `question`, `event`, `activity`) that the shared `MangaPage` lays out as comic panels. Array order is the learning order.
 - `[step]/page.tsx` prerenders one route per step; `MachineLesson` renders it.
-- `useProgress` stores the number of completed steps in `localStorage`. It is `null` until hydration, so locked content is never decided on the server.
+- `useProgress` stores in `localStorage` the number of completed steps and how many of them the map has already animated. Both are `null` until hydration, so locked content is never decided on the server.
+- `Roadmap` shows locked steps dashed, and animates the newly unlocked one (keyframes in `globals.css`).
 - `Roadmap` has nine hardcoded positions (eight steps and the goal); add positions when adding steps.
 
 The shared `Timeline`, `timelineEvents.ts` and `stories/` are the previous version of this lesson and are no longer rendered.

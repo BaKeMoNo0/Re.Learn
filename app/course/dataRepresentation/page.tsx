@@ -16,7 +16,7 @@ const roadmapSteps = steps.map(({ id, name, role }) => ({
 }));
 
 export default function DataRepresentation() {
-    const { completed, reset } = useProgress(course.id);
+    const { completed, revealed, markRevealed, reset } = useProgress(course.id);
     const count = completed ?? 0;
     const isFinished = count >= steps.length;
 
@@ -61,7 +61,14 @@ export default function DataRepresentation() {
             </header>
 
             <div className="mx-auto mt-14 max-w-6xl">
-                <Roadmap steps={roadmapSteps} completed={count} baseHref={course.href} goal={course.title} />
+                <Roadmap
+                    steps={roadmapSteps}
+                    completed={count}
+                    baseHref={course.href}
+                    goal={course.title}
+                    reveal={revealed !== null && revealed < count}
+                    onRevealed={markRevealed}
+                />
             </div>
         </main>
     );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 export type RoadmapStep = {
     id: string;
@@ -15,6 +15,9 @@ type Props = {
     baseHref: string;
     /** Affiché au bout du chemin une fois toutes les étapes terminées. */
     goal: string;
+    /** Anime le dernier tronçon et l'étape qu'il vient de débloquer. */
+    reveal: boolean;
+    onRevealed: () => void;
 };
 
 // Position des étapes en %, en serpentin : 8 étapes puis l'arrivée.
@@ -62,8 +65,38 @@ function RoadmapNode({ state, icon, name, detail }: {
     );
 }
 
-export default function Roadmap({ steps, completed, baseHref, goal }: Props) {
+export default function Roadmap({ steps, completed, baseHref, goal, reveal, onRevealed }: Props) {
+    const maskId = useId();
     const isFinished = completed >= steps.length;
+
+    /** Nœud d'une étape (ou de l'arrivée, si step vaut null) non débloquée. */
+    function renderLocked(step: RoadmapStep | null, index: number) {
+        return (
+            <RoadmapNode
+                state="locked"
+                icon="?"
+                name={step ? `Étape ${index + 1}` : "Titre du cours"}
+                detail={step ? "Verrouillée" : "À découvrir"}
+            />
+        );
+    }
+
+    function renderUnlocked(step: RoadmapStep | null, index: number) {
+        if (step === null) {
+            return <RoadmapNode state="done" icon="!" name={goal} detail="Titre du cours" />;
+        }
+
+        return (
+            <Link href={`${baseHref}/${step.id}`} className="group block rounded-lg outline-offset-4 focus-visible:outline-2">
+                <RoadmapNode
+                    state={index < completed ? "done" : "open"}
+                    icon={step.icon}
+                    name={step.name}
+                    detail={step.role}
+                />
+            </Link>
+        );
+    }
 
     return (
         <div className="relative lg:h-184">
@@ -73,23 +106,40 @@ export default function Roadmap({ steps, completed, baseHref, goal }: Props) {
                 preserveAspectRatio="none"
                 className="absolute inset-0 hidden h-full w-full overflow-visible lg:block"
             >
-                {steps.map((step, index) => (
-                    <path
-                        key={step.id}
-                        d={getSegment(index)}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeDasharray={index < completed ? undefined : "3 9"}
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                    />
-                ))}
+                {steps.map((step, index) => {
+                    const isDone = index < completed;
+                    const isNew = reveal && index === completed - 1;
+                    const line = {
+                        d: getSegment(index),
+                        fill: "none",
+                        stroke: "currentColor",
+                        strokeWidth: 2,
+                        strokeLinecap: "round",
+                        vectorEffect: "non-scaling-stroke",
+                    } as const;
+
+                    return (
+                        <g key={step.id}>
+                            {/* Les pointillés restent sous le trait plein tant qu'il se dessine. */}
+                            {(!isDone || isNew) && <path {...line} strokeDasharray="3 9" />}
+
+                            {/* Le trait est dévoilé par un masque : pathLength est ignoré avec non-scaling-stroke. */}
+                            {isNew && (
+                                <mask id={maskId} maskUnits="userSpaceOnUse" x={-20} y={-20} width={140} height={140}>
+                                    <path d={line.d} fill="none" stroke="white" strokeWidth={8} pathLength={1} className="roadmap-draw" />
+                                </mask>
+                            )}
+                            {isDone && <path {...line} mask={isNew ? `url(#${maskId})` : undefined} />}
+                        </g>
+                    );
+                })}
             </svg>
 
             <ol className="flex flex-col gap-8 lg:block">
                 {[...steps, null].map((step, index) => {
                     const [x, y] = positions[index];
+                    const isUnlocked = step ? index <= completed : isFinished;
+                    const isNew = reveal && index === completed;
 
                     return (
                         <li
@@ -97,32 +147,20 @@ export default function Roadmap({ steps, completed, baseHref, goal }: Props) {
                             style={{ left: `${x}%`, top: `${y}%` }}
                             className="lg:absolute lg:w-60 lg:-translate-x-1/2 lg:-translate-y-12"
                         >
-                            {step === null ? (
-                                <RoadmapNode
-                                    state={isFinished ? "done" : "locked"}
-                                    icon={isFinished ? "!" : "?"}
-                                    name={isFinished ? goal : "Titre du cours"}
-                                    detail={isFinished ? "Titre du cours" : "À découvrir"}
-                                />
-                            ) : index > completed ? (
-                                <RoadmapNode
-                                    state="locked"
-                                    icon="?"
-                                    name={`Étape ${index + 1}`}
-                                    detail="Verrouillée"
-                                />
+                            {isNew ? (
+                                // Le nœud verrouillé s'efface pendant que le nœud débloqué apparaît au même endroit.
+                                <div className="grid *:[grid-area:1/1]">
+                                    <div aria-hidden="true" className="roadmap-vanish">
+                                        {renderLocked(step, index)}
+                                    </div>
+                                    <div className="roadmap-appear" onAnimationEnd={onRevealed}>
+                                        {renderUnlocked(step, index)}
+                                    </div>
+                                </div>
+                            ) : isUnlocked ? (
+                                renderUnlocked(step, index)
                             ) : (
-                                <Link
-                                    href={`${baseHref}/${step.id}`}
-                                    className="group block rounded-lg outline-offset-4 focus-visible:outline-2"
-                                >
-                                    <RoadmapNode
-                                        state={index < completed ? "done" : "open"}
-                                        icon={step.icon}
-                                        name={step.name}
-                                        detail={step.role}
-                                    />
-                                </Link>
+                                renderLocked(step, index)
                             )}
                         </li>
                     );
