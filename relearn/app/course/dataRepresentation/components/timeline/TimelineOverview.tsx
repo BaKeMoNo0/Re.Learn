@@ -1,5 +1,4 @@
 
-import Image from "next/image";
 import type { TimelineEvent } from "./TimelineEvent";
 import { Arrow } from "../utils/Arrow";
 
@@ -74,17 +73,6 @@ export default function TimelineOverview({
                                             {event.description}
                                         </p>
                                     </div>
-
-                                    {event.image && (
-                                        <Image
-                                            src={event.image}
-                                            loading="eager"
-                                            alt=""
-                                            width={88}
-                                            height={88}
-                                            className="h-22 w-22 shrink-0 rounded-lg object-cover"
-                                        />
-                                    )}
                                 </div>
 
                                 {/* Liaison entre la carte et la frise */}

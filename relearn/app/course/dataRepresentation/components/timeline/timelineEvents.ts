@@ -1,10 +1,5 @@
 import { TimelineEvent } from "./TimelineEvent";
 
-import sumerImage from "@/public/images/timeline/abaques/jeton2.png";
-import salamineImage from "@/public/images/timeline/abaques/salamine.jpg";
-import romanImage from "@/public/images/timeline/abaques/romain.jpg"
-import suanpanImage from "@/public/images/timeline/abaques/suanpan.png"
-import sorobanImage from "@/public/images/timeline/abaques/soroban.jpg"
 
 export const timelineEvents: TimelineEvent[] = [
     {
@@ -29,7 +24,6 @@ export const timelineEvents: TimelineEvent[] = [
                     place: "Mésopotamie · Sumer",
                     title: "Les abaques à jetons",
                     description: "Des jetons sont placés dans des colonnes pour représenter les nombres.",
-                    image: sumerImage,
                     speech: "Organiser les nombres pour faciliter les calculs.",
                 },
                 {
@@ -38,7 +32,6 @@ export const timelineEvents: TimelineEvent[] = [
                     place: "Grèce antique",
                     title: "La table de Salamine",
                     description: "Une table de comptage en marbre sur laquelle on déplace des jetons.",
-                    image: salamineImage,
                     imageAlt: "Table de comptage de Salamine",
                 },
                 {
@@ -47,7 +40,6 @@ export const timelineEvents: TimelineEvent[] = [
                     place: "Empire romain",
                     title: "L'abaque portatif",
                     description: "Un instrument compact avec des billes coulissantes.",
-                    image: romanImage,
                     imageAlt: "Abaque romain portatif",
                     speech: "Le calcul devient transportable.",
                 },
@@ -57,7 +49,6 @@ export const timelineEvents: TimelineEvent[] = [
                     place: "Chine",
                     title: "Le Suanpan",
                     description: "Un boulier constitué de tiges et de boules mobiles.",
-                    image: suanpanImage,
                     imageAlt: "Boulier chinois Suanpan",
                 },
                 {
@@ -66,7 +57,6 @@ export const timelineEvents: TimelineEvent[] = [
                     place: "Japon",
                     title: "Le Soroban",
                     description: "Une adaptation japonaise du boulier, encore utilisée aujourd'hui.",
-                    image: sorobanImage,
                     imageAlt: "Boulier japonais Soroban",
                     speech: "Le principe perdure encore aujourd'hui !",
                 }
@@ -96,7 +86,6 @@ export const timelineEvents: TimelineEvent[] = [
         date: "1642",
         title: "La Pascaline",
         description: "Blaise Pascal construit une calculatrice mécanique.",
-        image: "/images/timeline/Pascaline.jpg",
         details: {
             introduction: "Au XVIIe siècle, effectuer des calculs complexes est une tâche longue et répétitive.",
             sections: [
