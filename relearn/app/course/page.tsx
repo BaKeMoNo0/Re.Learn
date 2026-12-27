@@ -1,19 +1,26 @@
-
+import type { Metadata } from "next";
 import Link from "next/link";
+import CourseQuestions from "./_components/CourseQuestions";
+import { courses } from "./courses";
 
-export default function Course() {
+export const metadata: Metadata = {
+    title: "Cours | Re.Learn",
+};
 
+export default function CoursePage() {
     return (
-        <div className="flex flex-col flex-1 items-center">
-            <h1 className="font-bold text-4xl mt-5">Courses</h1>
-            <div className="w-full mt-25 flex flex-1 flex-col items-center">
-                <Link 
-                    href="/course/dataRepresentation" 
-                    className="rounded-md bg-yellow-500 px-4 py-2 text-white hover:bg-yellow-600"
-                >
-                    Data Representation
-                </Link>
-            </div>
-        </div>
+        <main
+            className="flex flex-1 flex-col justify-between gap-16 bg-paper px-6 py-8 font-sans text-ink
+                       sm:px-12 sm:py-10"
+        >
+            <Link
+                href="/"
+                className="self-start rounded-sm text-lg font-medium outline-offset-8 focus-visible:outline-2"
+            >
+                Re.Learn
+            </Link>
+
+            <CourseQuestions courses={courses} />
+        </main>
     );
 }
