@@ -37,6 +37,7 @@ export default function PageWorkspace({
     const editor = useSheetEditor({
         format: page.format,
         content: page.content,
+        appearance: sheetAppearance,
         onPageUpdate: (updates) => onPageChange(page.id, updates),
     });
 

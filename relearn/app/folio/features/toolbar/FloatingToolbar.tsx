@@ -1,13 +1,16 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
-import { Appearance } from "../appearance/appearance.types";
+import type { Appearance } from "../appearance/appearance.types";
+import type { AppearanceTarget } from "../appearance/targets";
+import { selectionAttributes, selectionIgnore } from "../editor/selection/selection.dom";
 
 type Side = "left" | "right";
 
 type Props = {
+    target: AppearanceTarget;
     appearance: Appearance;
     children: ReactNode;
     icon: string;
@@ -26,6 +29,7 @@ type Position = {
 const BUTTON_SIZE = 44;
 
 export default function FloatingToolbar({
+    target,
     appearance,
     children,
     icon,
@@ -48,10 +52,14 @@ export default function FloatingToolbar({
         startY: number;
     } | null>(null);
 
-    useEffect(() => {
+    // Revient à l'état de départ quand la réinitialisation est demandée.
+    const [lastResetKey, setLastResetKey] = useState(resetKey);
+
+    if (resetKey !== lastResetKey) {
+        setLastResetKey(resetKey);
         setPosition({ x: 0, y: initialTop });
         setIsOpen(false);
-    }, [resetKey, initialTop]);
+    }
 
     function handlePointerDown(
         event: PointerEvent<HTMLButtonElement>
@@ -102,9 +110,7 @@ export default function FloatingToolbar({
 
     return (
         <div
-            data-selection-scope="floating-toolbar"
-            data-selection-id={label.toLowerCase()}
-            data-selection-type="container"
+            {...selectionAttributes(target, "container")}
             className="fixed"
             style={{
                 zIndex: isOpen ? 50 : 40,
@@ -137,7 +143,7 @@ export default function FloatingToolbar({
                 }}
             >
                 <button
-                    data-selection-ignore
+                    {...selectionIgnore}
                     type="button"
                     aria-label={`Ouvrir la barre : ${label}`}
                     aria-expanded={isOpen}
@@ -159,7 +165,7 @@ export default function FloatingToolbar({
                                 ].join(" ")}
                 >
                     <div
-                        data-selection-ignore
+                        {...selectionIgnore}
                         className="toolbar-content min-w-0 min-h-0 overflow-y-auto overscroll-contain p-2"
                         style={{
                             maxHeight: "60vh",

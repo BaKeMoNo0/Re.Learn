@@ -1,13 +1,15 @@
 "use client";
 
-import { Appearance } from "../appearance/appearance.types";
-import { getBackgroundStyle } from "../appearance/appearance.utils";
+import type { Appearance } from "../appearance/appearance.types";
+import { getBackgroundStyle, getTextStyle } from "../appearance/appearance.utils";
+import { targets } from "../appearance/targets";
+import { selectionAttributes } from "../editor/selection/selection.dom";
 import { formats } from "./formats";
 import type { SheetFormat } from "./formats";
 
 type SheetProps = {
     pageId: string;
-    format: keyof typeof formats;
+    format: SheetFormat;
     zoom: number;
     appearance: Appearance;
     content: string;
@@ -20,17 +22,13 @@ export default function Sheet({ pageId, format, zoom, appearance, content, previ
     const currentFormat = formats[format];
     const preview = previewFormat ? formats[previewFormat] : null;
 
-    const background = appearance.colors.background;
-
     const backgroundStyle = getBackgroundStyle(
         appearance.colors.background
     );
 
     return (
         <div
-            data-selection-scope="sheet"
-            data-selection-id={pageId}
-            data-selection-type="shape"
+            {...selectionAttributes(targets.sheet(pageId), "shape")}
             style={{
                 width: currentFormat.width,
                 height: currentFormat.height * (zoom / 100),
@@ -62,17 +60,8 @@ export default function Sheet({ pageId, format, zoom, appearance, content, previ
                     onChange={(event) => onContentChange(event.currentTarget.value)}
                     placeholder="Ecrire ici..."
                     style={{
-                        fontFamily: appearance.typography.fontFamily,
-                        fontSize: appearance.typography.fontSize,
-                        fontWeight: appearance.typography.fontWeight,
-                        fontStyle: appearance.typography.fontStyle,
-                        lineHeight: appearance.typography.lineHeight,
-                        textAlign: appearance.typography.textAlign,
-                        letterSpacing: appearance.typography.letterSpacing,
+                        ...getTextStyle(appearance.typography),
                         color: appearance.colors.color,
-                        textDecorationLine: appearance.typography.textDecorationLine,
-                        textDecorationStyle: appearance.typography.textDecorationStyle,
-                        textDecorationColor: appearance.typography.textDecorationColor,
                     }}
                     className="relative z-0 block box-border h-full w-full 
                             resize-none overflow-hidden border-none 
@@ -86,11 +75,10 @@ export default function Sheet({ pageId, format, zoom, appearance, content, previ
                                 border-2 border-dotted border-[#777b5b]"
                         style={{
                             top: 0,
-                            left: "25%",
+                            left: 0,
                             width: preview.width,
                             height: preview.height,
                             boxSizing: "border-box",
-                            transform: "translateX(-50%)",
                         }}
                     />
                 )}

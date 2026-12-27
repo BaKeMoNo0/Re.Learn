@@ -4,7 +4,7 @@
 import Sheet from "./Sheet";
 import FormatChangeDialog from "./FormatChangeDialog";
 import type { useSheetEditor } from "./useSheetEditor";
-import { Appearance } from "../appearance/appearance.types";
+import type { Appearance } from "../appearance/appearance.types";
 
 type Editor = ReturnType<typeof useSheetEditor>;
 
@@ -33,7 +33,7 @@ export default function SheetEditor({pageId, zoom, editor, appearance}: Props) {
             {editor.previewFormat && (
                 <div className="flex flex-col items-center gap-2">
                     <p className="text-sm text-[#777b5b]">
-                        Ajuste le texte pour qu'il tienne dans{" "}
+                        Ajuste le texte pour qu&apos;il tienne dans{" "}
                         {editor.previewFormat}.
                     </p>
 

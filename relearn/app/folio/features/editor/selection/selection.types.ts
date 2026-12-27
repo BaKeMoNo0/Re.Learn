@@ -1,23 +1,12 @@
+import type { AppearanceTarget } from "../../appearance/targets";
 
-export type ElementType =
-    | "button"
-    | "text"
-    | "shape"
-    | "container";
+export type EditorMode = "edit" | "customize";
 
+export const elementTypes = ["button", "text", "shape", "container"] as const;
 
-export type SelectionScope =
-    | "folio"
-    | "sheet"
-    | "floating-toolbar"
-    | "page-navigation";
-    
+export type ElementType = typeof elementTypes[number];
 
-export type Selection =
-    | {
-        type: "element";
-        id: string;
-        elementType: ElementType;
-        scope: SelectionScope;
-    }
-    | null;
+export type Selection = {
+    target: AppearanceTarget;
+    elementType: ElementType;
+};

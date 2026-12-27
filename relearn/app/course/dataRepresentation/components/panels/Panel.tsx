@@ -29,6 +29,7 @@ export default function Panel({
         <article
             className={`
                 relative overflow-hidden
+                ${shapes[shape]}
                 ${className}
             `}
         >

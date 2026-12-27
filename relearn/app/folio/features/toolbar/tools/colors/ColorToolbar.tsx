@@ -15,7 +15,7 @@ export default function ColorToolbar({
     onChange,
 }: ColorToolbarProps) {
 
-    const updateColor = (property: keyof ColorStyle, value: string) => {
+    const updateColor = (property: "color" | "borderColor", value: string) => {
         onChange({
             ...colors,
             [property]: value,
@@ -46,7 +46,7 @@ export default function ColorToolbar({
                 />
             )}
 
-            {capabilities.background && (
+            {capabilities.background.color && (
                 <ColorPicker
                     label="Fond"
                     value={colors.background.color}

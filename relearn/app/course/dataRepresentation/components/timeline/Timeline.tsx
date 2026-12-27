@@ -4,21 +4,18 @@
 import { useState } from "react";
 import TimelineOverview from "./TimelineOverview";
 import TimelineDetail from "./TimelineDetail";
-import { timelineEvents } from "../timeline/timelineEvents";
+import { timelineEvents } from "./timelineEvents";
 
 export default function Timeline() {
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
-    const selectedEvent = timelineEvents.find((event) => event.id === selectedEventId);
+    const selectedIndex = timelineEvents.findIndex((event) => event.id === selectedEventId);
+    const selectedEvent = timelineEvents[selectedIndex];
 
     function navigateEvent(direction: -1 | 1) {
-        const currentIndex = timelineEvents.findIndex((event) => event.id === selectedEventId);
+        const nextEvent = timelineEvents[selectedIndex + direction];
 
-        const nextIndex = currentIndex + direction;
-
-        if (nextIndex < 0 || nextIndex >= timelineEvents.length) {return;}
-
-        setSelectedEventId(timelineEvents[nextIndex].id);
+        if (nextEvent) setSelectedEventId(nextEvent.id);
     }
 
     return (
@@ -32,9 +29,7 @@ export default function Timeline() {
             {selectedEvent && (
                 <TimelineDetail
                     event={selectedEvent}
-                    currentIndex={timelineEvents.findIndex(
-                        (event) => event.id === selectedEventId
-                    )}
+                    currentIndex={selectedIndex}
                     totalEvents={timelineEvents.length}
                     onPrevious={() => navigateEvent(-1)}
                     onNext={() => navigateEvent(1)}

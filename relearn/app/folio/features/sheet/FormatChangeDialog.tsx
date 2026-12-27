@@ -35,14 +35,17 @@ export default function FormatChangeDialog({
             >
                 {confirmDelete ? (
                     <>
-                        <h2 className="text-xl font-semibold">
+                        <h2
+                            id="format-dialog-title"
+                            className="text-xl font-semibold"
+                        >
                             Supprimer le texte excédentaire ?
                         </h2>
 
                         <p className="mt-3 text-sm leading-relaxed">
                             Le texte qui ne tient pas dans le format{" "}
                             {toFormat} sera supprimé. Cette action
-                            peut entraîner une perte d'informations.
+                            peut entraîner une perte d&apos;informations.
                         </p>
 
                         <div className="mt-6 flex justify-end gap-3">

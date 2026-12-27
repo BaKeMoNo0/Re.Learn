@@ -1,5 +1,3 @@
-import type { SelectionScope } from "../editor/selection/selection.types";
-
 export type BackgroundStyle = {
     type: "color" | "image";
     color: string;
@@ -41,31 +39,6 @@ export type Appearance = {
     typography: TypographyStyle;
     layout: LayoutStyle;
 };
-
-
-/**
- * Identifie l'objet dont on souhaite modifier l'apparence.
- */
-export type AppearanceTarget =
-    | { type: "folio"; }
-    | { type: "sheet"; id: string;}
-    | { 
-        type: "element"; 
-        scope: SelectionScope;
-        id: string; 
-    };
-
-
-/**
- * Stocke les apparences de l'application.
- */
-export type AppearanceStore = {
-    folio: Appearance;
-    sheets: Record<string, Appearance>;
-    elements: Record<string, Appearance>;
-};
-
-
 
 
 export type NumericCapability = {
@@ -110,12 +83,11 @@ export type AppearanceCapabilities = {
 };
 
 
-
-
-
-export type AppearanceConfig = {
-    folio: AppearanceCapabilities;
-    sheet: AppearanceCapabilities;
-    pageNavigation: AppearanceCapabilities;
-    floatingToolbar: AppearanceCapabilities;
+/**
+ * Décrit un type d'élément personnalisable :
+ * son apparence de départ et ce que l'on peut y modifier.
+ */
+export type AppearanceDefinition = {
+    defaults: Appearance;
+    capabilities: AppearanceCapabilities;
 };

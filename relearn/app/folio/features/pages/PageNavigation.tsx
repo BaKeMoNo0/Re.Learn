@@ -3,7 +3,9 @@
 import { useEffect } from "react";
 import FormatTool from "../sheet/FormatTool";
 import type { SheetFormat } from "../sheet/formats";
-import { Appearance } from "../appearance/appearance.types";
+import type { Appearance } from "../appearance/appearance.types";
+import { targets } from "../appearance/targets";
+import { selectionAttributes } from "../editor/selection/selection.dom";
 
 type Props = {
     currentPage: number;
@@ -67,9 +69,7 @@ export default function PageNavigation({
     
     return (
         <div 
-            data-selection-scope="page-navigation"
-            data-selection-id="main-navigation"
-            data-selection-type="container"
+            {...selectionAttributes(targets.pageNavigation, "container")}
             style={{
                 color: appearance.colors.color,
                 backgroundColor: appearance.colors.background.color,

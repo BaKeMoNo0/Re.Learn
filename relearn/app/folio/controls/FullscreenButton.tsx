@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ControlButton from "./ControlButton";
 
 type FullscreenButtonProps = {
     containerRef: React.RefObject<HTMLDivElement | null>;
@@ -29,7 +30,7 @@ export default function FullscreenButton({ containerRef }: FullscreenButtonProps
                 handleFullscreenChange
             );
         };
-    }, []);
+    }, [containerRef]);
 
     async function toggleFullscreen() {
         try {
@@ -44,17 +45,16 @@ export default function FullscreenButton({ containerRef }: FullscreenButtonProps
     }
 
     return (
-        <button
-            type="button"
+        <ControlButton
             onClick={toggleFullscreen}
             aria-label={
                 isFullscreen
                     ? "Quitter le plein écran"
                     : "Passer en plein écran"
             }
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d5d5b5] bg-[#ffffe3] text-lg shadow-lg hover:bg-[#eeeed7]"
+            className="text-lg"
         >
             {isFullscreen ? "↙" : "↗"}
-        </button>
+        </ControlButton>
     );
 }

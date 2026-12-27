@@ -2,20 +2,21 @@
 "use client";
 
 import { useState } from "react";
-import { formats, SheetFormat } from "./formats";
-import { Appearance } from "../appearance/appearance.types";
+import { formats } from "./formats";
+import type { SheetFormat } from "./formats";
+import type { Appearance } from "../appearance/appearance.types";
 
-type FormatProps = {
+type FormatToolProps = {
     format: SheetFormat;
     onFormatChange: (format: SheetFormat) => void;
     appearance: Appearance;
 };
 
-export default function Format({
+export default function FormatTool({
     format,
     onFormatChange,
     appearance,
-}: FormatProps) {
+}: FormatToolProps) {
     const [isFormatMenuOpen, setIsFormatMenuOpen] = useState(false);
 
     return (

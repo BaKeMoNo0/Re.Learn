@@ -1,35 +1,41 @@
 
 import { formats } from "./formats";
-import type { SheetFormat } from "../sheet/formats";
+import type { SheetFormat } from "./formats";
+import { getTextStyle } from "../appearance/appearance.utils";
+import type { Appearance } from "../appearance/appearance.types";
 
 // Mesurer le texte et déterminer ce qui tient dans une page
 
-const SHEET_INSET = 42; // Bordures + padding p-5
+const SHEET_BORDER = 1; // Classe "border" de la feuille
 
-export function fitsInFormat(content: string, format: SheetFormat): boolean {
+export function fitsInFormat(
+    content: string,
+    format: SheetFormat,
+    appearance: Appearance
+): boolean {
     if (typeof document === "undefined") return true;
 
     const dimensions = formats[format];
+    const inset = 2 * (SHEET_BORDER + appearance.layout.padding);
     const probe = document.createElement("textarea");
 
-    probe.className =
-        "block box-border resize-none border-none bg-transparent " +
-        "text-lg leading-relaxed text-[#454536] outline-none";
-
     Object.assign(probe.style, {
+        ...getTextStyle(appearance.typography),
+        display: "block",
         position: "fixed",
         left: "-10000px",
         top: "0",
         visibility: "hidden",
-        width: `${dimensions.width - SHEET_INSET}px`,
-        height: `${dimensions.height - SHEET_INSET}px`,
+        width: `${dimensions.width - inset}px`,
+        height: `${dimensions.height - inset}px`,
         overflow: "hidden",
+        border: "none",
         padding: "0",
         margin: "0",
         boxSizing: "border-box",
         whiteSpace: "pre-wrap",
         overflowWrap: "break-word",
-        transform: "none",
+        resize: "none",
     });
 
     probe.value = content;
@@ -42,7 +48,11 @@ export function fitsInFormat(content: string, format: SheetFormat): boolean {
     return fits;
 }
 
-export function largestFittingPrefix(content: string, format: SheetFormat): string {
+export function largestFittingPrefix(
+    content: string,
+    format: SheetFormat,
+    appearance: Appearance
+): string {
     const characters = Array.from(content);
     let low = 0;
     let high = characters.length;
@@ -51,7 +61,7 @@ export function largestFittingPrefix(content: string, format: SheetFormat): stri
         const middle = Math.ceil((low + high) / 2);
         const candidate = characters.slice(0, middle).join("");
 
-        if (fitsInFormat(candidate, format)) {
+        if (fitsInFormat(candidate, format, appearance)) {
             low = middle;
         } else {
             high = middle - 1;

@@ -1,36 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { Page, PageUpdate } from "./page.types";
 import type { SheetFormat } from "../sheet/formats";
 
 export default function usePages(
     initialFormat: SheetFormat
 ) {
-    const [pages, setPages] = useState<Page[]>([]);
-    const [activePageId, setActivePageId] = useState<string | null>(null);
-
-    useEffect(() => {
-        const firstPage: Page = {
-            id: crypto.randomUUID(),
-            title: "Page 1",
-            content: "",
-            format: initialFormat
-        };
-
-        setPages([firstPage]);
-        setActivePageId(firstPage.id);
-    }, [initialFormat]);
+    // Identifiant fixe pour la première page : une valeur aléatoire
+    // serait différente entre le rendu serveur et le navigateur.
+    const [pages, setPages] = useState<Page[]>(() => [
+        { id: "page-1", title: "Page 1", content: "", format: initialFormat },
+    ]);
+    const [activePageId, setActivePageId] = useState(pages[0].id);
 
     const activePageIndex = pages.findIndex(
         (page) => page.id === activePageId
     );
 
-    const activePage = pages[activePageIndex] ?? null;
+    const activePage = pages[activePageIndex];
 
     function createPage() {
-        if (!activePage) return;
-
         const newPage: Page = {
             id: crypto.randomUUID(),
             title: `Page ${pages.length + 1}`,
@@ -75,6 +65,5 @@ export default function usePages(
         updatePage,
         goToPreviousPage,
         goToNextPage,
-        setActivePageId,
     };
 }

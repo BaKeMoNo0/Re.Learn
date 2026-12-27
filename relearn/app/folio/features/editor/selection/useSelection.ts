@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type {Selection, ElementType, SelectionScope} from "./selection.types";
+import type { Selection } from "./selection.types";
 
 /*
     3 notions pour la sélection d'éléments dans l'interface :
@@ -11,29 +11,9 @@ import type {Selection, ElementType, SelectionScope} from "./selection.types";
 */
 
 export default function useSelection() {
-    const [selection, setSelection] = useState<Selection>(null);
+    const [selection, setSelection] = useState<Selection | null>(null);
 
-    const selectElement = useCallback((
-        id: string,
-        elementType: ElementType,
-        scope: SelectionScope
-    ) => {
-        setSelection({
-            type: "element",
-            id,
-            elementType,
-            scope,
-        });
-    }, []);
+    const clearSelection = useCallback(() => setSelection(null), []);
 
-
-    const clearSelection = useCallback(() => {
-        setSelection(null);
-    }, []);
-
-    return {
-        selection,
-        selectElement,
-        clearSelection,
-    };
+    return { selection, select: setSelection, clearSelection };
 }
