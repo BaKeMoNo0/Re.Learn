@@ -14,9 +14,11 @@ export default function EventsPanel({ panel, className = "" }: Props) {
             {/* TITRE */}
             <div className="w-full">
                 <SpeechBubble variant="narration">
-                    <span className="text-xs font-bold uppercase tracking-wider">
-                        {panel.date} - {panel.place}
-                    </span>
+                    {(panel.date || panel.place) && (
+                        <span className="text-sm">
+                            {[panel.date, panel.place].filter(Boolean).join(", ")}
+                        </span>
+                    )}
 
                     <h3 className="text-xl font-bold">
                         {panel.title}
@@ -34,13 +36,7 @@ export default function EventsPanel({ panel, className = "" }: Props) {
             )}
 
             {/* DESCRIPTION */}
-            <div className="w-full">
-                <SpeechBubble variant="narration">
-                    <p className="text-sm">
-                        {panel.description}
-                    </p>
-                </SpeechBubble>
-            </div>
+            <p className="mt-4 leading-relaxed">{panel.description}</p>
         </article>
     );
 }

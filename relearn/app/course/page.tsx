@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function CoursePage() {
     return (
         <main
-            className="flex flex-1 flex-col justify-between gap-16 bg-paper px-6 py-8 font-sans text-ink
+            className="flex flex-1 flex-col gap-16 bg-paper px-6 py-8 font-sans text-ink
                        sm:px-12 sm:py-10"
         >
             <Link

@@ -10,7 +10,7 @@ export default function StartFromZero() {
 
     return (
         <div>
-            <h1 className="text-[clamp(2.5rem,11vw,9rem)] font-medium -ml-[0.07em] leading-none tracking-[-0.035em]">
+            <h1 className="text-[clamp(2.5rem,11vw,9rem)] font-medium ml-[0.07em] leading-none tracking-[-0.035em]">
                 Repartir de{" "}
                 <output className="tabular-nums">{value}</output>
             </h1>

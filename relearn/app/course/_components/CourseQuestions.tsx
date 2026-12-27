@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import type { Course } from "../courses";
+import { keepPunctuation } from "./utils/typography";
 
 type Props = {
     courses: Course[];
@@ -14,7 +15,7 @@ const linkStyle =
 
 /** Évite les retours à la ligne dans « a-t-il » et avant « ? ». */
 function UnbrokenWords({ text }: { text: string }) {
-    return text.replace(/ (?=[?!:;])/g, "\u00a0").split(" ").map((word, index) => (
+    return keepPunctuation(text).split(" ").map((word, index) => (
         <Fragment key={index}>
             {index > 0 && " "}
             <span className="whitespace-nowrap">{word}</span>
@@ -33,7 +34,7 @@ export default function CourseQuestions({ courses }: Props) {
     return (
         <>
             <div aria-live="polite">
-                <p className="text-lg">{topic}</p>
+                {topic && <p className="text-lg">{topic}</p>}
 
                 <h1 className="mt-6 max-w-6xl text-balance text-[clamp(2.25rem,7vw,6rem)] font-medium leading-[1.05] tracking-[-0.035em]">
                     <UnbrokenWords text={question} />
@@ -47,7 +48,6 @@ export default function CourseQuestions({ courses }: Props) {
                 </Link>
             </div>
 
-            {/* Inutile tant qu'il n'y a qu'un seul cours. */}
             {courses.length > 1 && (
                 <nav aria-label="Autres questions" className="flex flex-wrap gap-x-10 gap-y-4 text-lg">
                     <button

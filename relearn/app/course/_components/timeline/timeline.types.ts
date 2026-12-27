@@ -3,8 +3,8 @@ import type { StaticImageData } from "next/image";
 
 export type TimelinePanel = {
     id: string;
-    date: string;
-    place: string;
+    date?: string;
+    place?: string;
     title: string;
     description: string;
     image?: StaticImageData;
