@@ -1,5 +1,12 @@
 import type { CSSProperties } from "react";
-import type { BackgroundStyle, TypographyStyle } from "./appearance.types";
+import type { Appearance, BackgroundStyle, TypographyStyle } from "./appearance.types";
+import { appearanceDefinitions } from "./definitions";
+import { getAppearanceKey, type AppearanceTarget } from "./targets";
+
+/** Seules les apparences modifiées sont enregistrées, les autres viennent des définitions. */
+export function readAppearance(appearances: Record<string, Appearance>, target: AppearanceTarget): Appearance {
+    return appearances[getAppearanceKey(target)] ?? appearanceDefinitions[target.scope].defaults;
+}
 
 export function getBackgroundStyle(
     background: BackgroundStyle

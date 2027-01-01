@@ -3,10 +3,7 @@
 import { reopenIfDetached } from "../pages/pageMoves";
 import useSavedFolio, { updateFolio } from "../storage/useSavedFolio";
 import type { Attachment, StepReference } from "./attachment.types";
-
-function isForStep(attachment: Attachment, { courseId, stepId }: StepReference) {
-    return attachment.courseId === courseId && attachment.stepId === stepId;
-}
+import { isForStep } from "./attachment.utils";
 
 /** Joint la page à l'étape, ou l'en retire si elle y est déjà. */
 function toggleAttachment(target: Attachment) {

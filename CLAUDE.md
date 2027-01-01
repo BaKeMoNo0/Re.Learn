@@ -73,7 +73,7 @@ Two areas hang off the home page: `/folio` and `/course`. Courses may import fro
 `Folio.tsx` composes the hooks and passes their results down as props; `page.tsx` is a server component that only gives it the course outlines (ids and step names), to keep the course text out of the Folio's bundle; there is no React context or store library.
 
 - **Storage**: `storage/useSavedFolio.ts` is the only access to `localStorage`, and the single source of truth for pages (open or filed), active page, modified appearances and attachments: `usePages` and `useAppearance` read from it and write through `updateFolio`, which saves at once, keeps tabs in sync and returns whether the browser could save. Zoom and toolbar positions are not saved. The Folio stays invisible until hydration, since the server doesn't know the saved data.
-- **Saved format**: `storage/savedFolio.ts` holds the `SavedFolio` type, the blank Folio and `readSavedFolio`, which repairs what it can: a damaged page or color must not lose the rest. New `Appearance` fields are filled from the definitions, so they need no new `version`. Increase it only for a change that old saves can't be read with, and convert them there, since a rejected save is overwritten by the next edit.
+- **Saved format**: `storage/savedFolio.ts` holds the `SavedFolio` type, the blank Folio and `readSavedFolio`, which repairs what it can: a damaged page or color must not lose the rest. `readFolioContent` does the same without guaranteeing an open page: published pages are read with it during the build, where Next forbids the random id of a blank page. New `Appearance` fields are filled from the definitions, so they need no new `version`. Increase it only for a change that old saves can't be read with, and convert them there, since a rejected save is overwritten by the next edit.
 - **Pages**: `usePages` exposes the page list (content and format) and the active page. There is always an active page. The first page has a fixed id because a random one would break prerendering. Deleting a page also deletes its appearance and attachments; removing the last one leaves a blank page.
 - **Open or filed**: a page is either open in the Folio (`pages`) or filed in a course (`filedPages`), never both. A filed page leaves the navigation but stays readable in its steps, and "Modifier dans Folio" reopens it. It must stay attached to at least one step, or nothing would lead back to it: detaching it from the last one reopens it. `pages/pageMoves.ts` holds these rules as pure functions; move pages only through them.
 - **Files**: `files/` downloads pages as JSON and imports them back. A file is a `SavedFolio` reduced to some pages, so `readSavedFolio` reads and repairs it. Importing never replaces an existing page: an identical one is skipped, a different one with the same id is added under a new id.
@@ -86,7 +86,7 @@ Two areas hang off the home page: `/folio` and `/course`. Courses may import fro
 
 To make a new kind of element customizable: add a definition file, register it in `definitions/index.ts`, add its target to `targets.ts`, then spread `selectionAttributes` on the element and style it with `getAppearance`.
 
-`fitsInFormat` (`sheet.utils.ts`) decides whether text fits a sheet by measuring a hidden textarea. Any style that affects text size must go through `getTextStyle`, shared with `Sheet` and `SheetView`, or the measurement drifts from the display. `SheetView` is the read-only sheet: it takes the page as a prop and must not read the storage, so that it can later show shared pages too.
+`fitsInFormat` (`sheet.utils.ts`) decides whether text fits a sheet by measuring a hidden textarea. Any style that affects text size must go through `getTextStyle`, shared with `Sheet` and `SheetView`, or the measurement drifts from the display. `SheetView` is the read-only sheet: it takes the page as a prop and must not read the storage, since it also shows published pages.
 
 Changing to a format the content doesn't fit goes through `useSheetEditor`: `pendingFormat` opens the dialog (cancel, edit or delete the excess), and `previewFormat` keeps the old format with an outline of the new one until the text fits.
 
@@ -94,7 +94,7 @@ Changing to a format the content doesn't fit goes through `useSheetEditor`: `pen
 
 A course is split in two, linked by ids:
 
-- `content/<course>/`: all its text. `course.ts` holds the question, title, answer and steps; `steps.ts` holds the steps and declares the `StepId` and `ActivityId` unions. Shared types are in `content/course.types.ts`.
+- `content/<course>/`: all its text. `course.ts` holds the question, title, answer and steps; `steps.ts` holds the steps and declares the `StepId` and `ActivityId` unions. Shared types are in `content/course.types.ts`. `pages/` holds the published pages, as JSON files downloaded from the Folio.
 - `app/course/_courses/<course>/`: what the interface draws for it. Its `index.ts` maps every `StepId` to an icon and every `ActivityId` to a component.
 
 `content/courses.ts` lists the courses in learning order, and `_courses/index.ts` maps each one to its visuals. A missing icon, activity or course entry is a type error.
@@ -106,6 +106,7 @@ To add a course: create both folders, then register it in `content/courses.ts` a
 - **Hidden answer**: a course's title and answer must stay hidden until every step is done.
 - **Progress**: `app/_progress/useProgress.ts` is the only access to saved progress. It stores, per course id, the number of completed steps and how many of them the map has already animated. Both are `null` until hydration, so locked content is never decided on the server. Renaming a course id loses its saved progress.
 - **Personal pages**: `_components/pages/StepPages.tsx` shows the Folio pages attached to a step, open or filed, in the order they were attached, and lets the reader choose them by their first line. The map shows how many a step has.
+- **Published pages**: to show a page to every reader, attach it to a step in the Folio, download it, and put the file unchanged in `content/<course>/pages/`; the file says which steps it belongs to. `pages/publishedFiles.ts` reads the folder on the server, in file name order, and `pages/published.utils.ts` picks the sheets of a step. A published page is a copy: to change it, replace the file. `StepPages` doesn't repeat a personal page that is identical to a published one; they are compared by what they display, never by id, since every Folio's first page has the same one. The build warns about files that would show nothing.
 - **Roadmap** shows locked steps dashed, and animates the newly unlocked one (keyframes in `globals.css`). `roadmap/serpentine.ts` computes the node positions and the map height for any number of steps.
 
 ### Kept for reuse

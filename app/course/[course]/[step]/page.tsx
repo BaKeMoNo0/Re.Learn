@@ -3,12 +3,21 @@ import { Suspense } from "react";
 import { courses, findCourse } from "@/content/courses";
 import CourseStep from "../../_components/CourseStep";
 import MangaPage from "../../_components/manga/MangaPage";
+import { readPublishedFiles } from "../../_components/pages/publishedFiles";
+import { findUnusedFiles, getPublishedPages } from "../../_components/pages/published.utils";
 import StepIcon from "../../_components/StepIcon";
 import { courseVisuals } from "../../_courses";
 
 type Props = PageProps<"/course/[course]/[step]">;
 
 export function generateStaticParams() {
+    // Ici plutôt que dans la page, pour ne prévenir qu'une fois par build et non à chaque étape.
+    courses.forEach((course) =>
+        findUnusedFiles(readPublishedFiles(course.id), course).forEach((problem) =>
+            console.warn(`Fiche ignorée dans content/${course.id}/pages/${problem}`)
+        )
+    );
+
     return courses.flatMap((course) =>
         course.steps.map((step) => ({ course: course.id, step: step.id }))
     );
@@ -33,6 +42,7 @@ async function Step({ params }: Props) {
             name={name}
             date={date}
             finding={finding}
+            publishedSheets={getPublishedPages(readPublishedFiles(course.id), { courseId: course.id, stepId: id })}
             icon={<StepIcon className="size-28 sm:size-36">{icons[id]}</StepIcon>}
         >
             <MangaPage rows={rows} activities={activities} />

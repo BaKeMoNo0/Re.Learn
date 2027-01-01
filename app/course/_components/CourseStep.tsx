@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import useProgress from "../../_progress/useProgress";
+import PublishedPages from "./pages/PublishedPages";
+import type { SheetContent } from "./pages/published.utils";
 import StepPages from "./pages/StepPages";
 
 type Props = {
@@ -14,6 +16,7 @@ type Props = {
     name: string;
     date: string;
     finding: string;
+    publishedSheets: SheetContent[];
     icon: ReactNode;
     /** Contenu de l'étape, affiché seulement si elle est débloquée. */
     children: ReactNode;
@@ -23,7 +26,9 @@ type Props = {
 const speedLines =
     "bg-[repeating-conic-gradient(from_0deg_at_72%_50%,color-mix(in_srgb,var(--ink)_16%,transparent)_0deg_1.2deg,transparent_1.2deg_6deg)]";
 
-export default function CourseStep({ courseId, stepId, index, isLast, name, date, finding, icon, children }: Props) {
+export default function CourseStep({
+    courseId, stepId, index, isLast, name, date, finding, publishedSheets, icon, children,
+}: Props) {
     const { completed, completeStep } = useProgress(courseId);
     const courseHref = `/course/${courseId}`;
 
@@ -72,7 +77,8 @@ export default function CourseStep({ courseId, stepId, index, isLast, name, date
                             </Link>
                         </footer>
 
-                        <StepPages courseId={courseId} stepId={stepId} />
+                        <PublishedPages sheets={publishedSheets} />
+                        <StepPages courseId={courseId} stepId={stepId} publishedSheets={publishedSheets} />
                     </article>
                 )}
             </div>

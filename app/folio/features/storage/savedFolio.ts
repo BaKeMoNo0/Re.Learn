@@ -19,6 +19,12 @@ export type SavedFolio = {
     attachments: Attachment[];
 };
 
+/** Ce qu'on relit d'une sauvegarde ou d'un fichier, où aucune page n'est forcément ouverte. */
+export type FolioContent = Pick<SavedFolio, "pages" | "filedPages" | "appearances" | "attachments"> & {
+    /** À vérifier : la page a pu disparaître. */
+    activePageId: unknown;
+};
+
 // Identifiant fixe pour la première page : une valeur aléatoire
 // serait différente entre le rendu serveur et le navigateur.
 export const initialFolio: SavedFolio = {
@@ -106,13 +112,10 @@ function readAttachments(saved: unknown, pages: Page[]): Attachment[] {
 }
 
 /**
- * Relit une sauvegarde en réparant ce qui peut l'être : une page ou une couleur
- * abîmée ne doit pas faire perdre le reste. Renvoie null s'il n'y a rien à
- * récupérer : Folio repart alors d'une page vierge.
+ * Relit une sauvegarde ou un fichier en réparant ce qui peut l'être : une page ou une
+ * couleur abîmée ne doit pas faire perdre le reste. Renvoie null s'il n'y a rien à récupérer.
  */
-export function readSavedFolio(raw: string | null): SavedFolio | null {
-    if (raw === null) return null;
-
+export function readFolioContent(raw: string): FolioContent | null {
     let saved: unknown;
 
     try {
@@ -132,17 +135,25 @@ export function readSavedFolio(raw: string | null): SavedFolio | null {
     const isAttached = ({ id }: Page) => attachments.some(({ pageId }) => pageId === id);
 
     // Rangée sans être jointe à une étape, une page serait introuvable : elle revient dans Folio.
-    const pages = [...opened, ...filed.filter((page) => !isAttached(page))];
-    if (pages.length === 0) pages.push(createBlankPage());
-
-    const activePage = pages.find(({ id }) => id === saved.activePageId) ?? pages[0];
-
     return {
-        version: initialFolio.version,
-        pages,
+        pages: [...opened, ...filed.filter((page) => !isAttached(page))],
         filedPages: filed.filter(isAttached),
-        activePageId: activePage.id,
+        activePageId: saved.activePageId,
         appearances: readAppearances(saved.appearances),
         attachments,
     };
+}
+
+/** Relit Folio. Renvoie null s'il n'y a rien à récupérer : il repart alors d'une page vierge. */
+export function readSavedFolio(raw: string | null): SavedFolio | null {
+    const content = raw === null ? null : readFolioContent(raw);
+
+    if (!content) return null;
+
+    // À part de readFolioContent : Next interdit les identifiants aléatoires pendant le
+    // build, où les cours relisent leurs fiches publiées.
+    const pages = content.pages.length > 0 ? content.pages : [createBlankPage()];
+    const activePage = pages.find(({ id }) => id === content.activePageId) ?? pages[0];
+
+    return { ...content, version: initialFolio.version, pages, activePageId: activePage.id };
 }

@@ -9,11 +9,30 @@ import { getFirstLine } from "../../../folio/features/pages/page.utils";
 import { openPage } from "../../../folio/features/pages/pageMoves";
 import SheetView from "../../../folio/features/sheet/SheetView";
 import useSavedFolio, { updateFolio } from "../../../folio/features/storage/useSavedFolio";
+import { isSameSheet, type SheetContent } from "./published.utils";
+
+type Props = StepReference & {
+    /** Les fiches que tout le monde voit déjà au-dessus. */
+    publishedSheets: SheetContent[];
+};
 
 const linkStyle = "cursor-pointer rounded-sm underline underline-offset-4 outline-offset-4 focus-visible:outline-2";
 
+function EditLink({ href, pageId, name }: { href: string; pageId: string; name: string }) {
+    return (
+        <Link
+            href={href}
+            onClick={() => updateFolio((folio) => openPage(folio, pageId))}
+            aria-label={`Modifier dans Folio : ${name}`}
+            className={linkStyle}
+        >
+            Modifier dans Folio
+        </Link>
+    );
+}
+
 /** Les pages du Folio jointes à une étape, et la liste pour en choisir d'autres. */
-export default function StepPages({ courseId, stepId }: StepReference) {
+export default function StepPages({ courseId, stepId, publishedSheets }: Props) {
     const { pages, filedPages } = useSavedFolio();
     // L'étape est dans l'adresse pour que Folio propose d'y revenir (BackToStep).
     const folioHref = `/folio?course=${courseId}&step=${stepId}`;
@@ -23,7 +42,18 @@ export default function StepPages({ courseId, stepId }: StepReference) {
     const attachedIds = getAttachedPageIds({ courseId, stepId });
     const allPages = [...pages, ...filedPages];
     // Dans l'ordre où elles ont été jointes : ranger une page ne change pas sa place.
-    const attachedPages = attachedIds.flatMap((id) => allPages.find((page) => page.id === id) ?? []);
+    const attachedSheets = attachedIds
+        .flatMap((id) => allPages.find((page) => page.id === id) ?? [])
+        .map((page) => ({
+            page,
+            appearance: getAppearance(targets.sheet(page.id)),
+            name: getFirstLine(page.content) || "Page vide",
+        }));
+
+    // Publiée à l'identique, une page est déjà affichée au-dessus : ici, il ne reste que son lien.
+    const isPublished = (sheet: SheetContent) => publishedSheets.some((published) => isSameSheet(published, sheet));
+    const publishedOwn = attachedSheets.filter(isPublished);
+    const privateSheets = attachedSheets.filter((sheet) => !isPublished(sheet));
 
     // Une page vierge n'a rien à montrer, mais il faut pouvoir la retirer si elle a été vidée après coup.
     const choices = allPages
@@ -39,25 +69,34 @@ export default function StepPages({ courseId, stepId }: StepReference) {
             <h2 id="step-pages-title" className="text-2xl font-medium tracking-tight">Mes fiches</h2>
             <p className="mt-1">Elles ne sont visibles que par toi, dans ce navigateur.</p>
 
-            {attachedPages.length > 0 && (
+            {privateSheets.length > 0 && (
                 <ul className="mt-6 flex flex-wrap items-start gap-6">
-                    {attachedPages.map((page) => (
+                    {privateSheets.map(({ page, appearance, name }) => (
                         // Une feuille garde sa taille réelle : sur un petit écran, elle défile.
                         <li key={page.id} className="max-w-full">
                             <div className="overflow-x-auto">
-                                <SheetView page={page} appearance={getAppearance(targets.sheet(page.id))} />
+                                <SheetView page={page} appearance={appearance} />
                             </div>
-                            <Link
-                                href={folioHref}
-                                onClick={() => updateFolio((folio) => openPage(folio, page.id))}
-                                aria-label={`Modifier dans Folio : ${getFirstLine(page.content) || "page vide"}`}
-                                className={`mt-2 inline-block ${linkStyle}`}
-                            >
-                                Modifier dans Folio
-                            </Link>
+                            <p className="mt-2">
+                                <EditLink href={folioHref} pageId={page.id} name={name} />
+                            </p>
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {publishedOwn.length > 0 && (
+                <div className="mt-6">
+                    <p>Publiées dans les fiches du cours, donc visibles par tous :</p>
+                    <ul className="mt-2 flex flex-col gap-1">
+                        {publishedOwn.map(({ page, name }) => (
+                            <li key={page.id} className="flex flex-wrap gap-x-4">
+                                <span className="min-w-0 truncate font-medium">{name}</span>
+                                <EditLink href={folioHref} pageId={page.id} name={name} />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             )}
 
             {choices.length === 0 ? (

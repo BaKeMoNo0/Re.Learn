@@ -11,12 +11,11 @@
 | 5. Pages de Folio dans un cours | Joindre des pages à une étape et les y lire | Validée |
 | 6. Aller-retour | Joindre une page depuis Folio, l'ouvrir depuis un cours pour la modifier, revenir | Validée |
 | 7. Sortir les pages finies de Folio | Les ranger dans un cours ou les télécharger, et pouvoir les reprendre | Validée |
+| 8. Fiches visibles par tous | Publier une page de Folio dans une étape, pour tous les lecteurs | Validée |
 
 ## Plus tard
 
-- **Partager des fiches**, avec tous les lecteurs ou seulement certains, au choix.
-  - Avec tous : possible sans serveur, en exportant la fiche dans `content/`.
-  - Avec certains : il faut des comptes, un serveur et une base de données.
+- **Partager des fiches avec certains lecteurs seulement** : il faut des comptes, un serveur et une base de données.
 
 ## Décisions
 
@@ -55,3 +54,9 @@
 - **Pourquoi :** le fichier garde le texte, l'apparence et les étapes, et peut être réimporté. C'est aussi une première brique pour partager des fiches.
 - **Limite :** il n'est pas fait pour être lu ou imprimé.
 - **Alternative écartée :** le PDF, lisible partout mais impossible à réimporter. Il pourra s'ajouter à côté.
+
+### Une fiche est publiée en déposant son fichier dans `content/` (phase 8)
+
+- **Pourquoi :** une page reste privée tant que son fichier n'est pas dans le dossier `pages/` du cours. Il n'y a ni serveur ni code à modifier, et la fiche suit le même chemin que le reste du cours.
+- **Limite :** c'est une copie. Pour la corriger, il faut la télécharger à nouveau et remplacer le fichier.
+- **Alternative écartée :** inscrire chaque fichier dans le code du cours. TypeScript signalerait un fichier manquant, mais chaque fiche demanderait une ligne de plus. Le build prévient déjà si un fichier est illisible ou joint à aucune étape.
