@@ -7,7 +7,7 @@
 | 1. Rangement des cours | Séparer le contenu de l'interface et pouvoir ajouter des cours | Validée |
 | 2. Carte en serpentin | Calculer le chemin pour n'importe quel nombre d'étapes | Validée |
 | 3. Sauvegarde de Folio | Retrouver ses pages et leur apparence après un rechargement | Validée |
-| 4. Supprimer et réinitialiser dans Folio | Pouvoir retirer une page et revenir à l'apparence d'origine | Proposée |
+| 4. Supprimer et réinitialiser dans Folio | Pouvoir retirer une page et revenir à l'apparence d'origine | Validée |
 | 5. Pages de Folio dans un cours | Joindre des pages à une étape et les y lire | Proposée |
 | 6. Aller-retour | Ouvrir une page dans Folio depuis un cours, la modifier, revenir | Proposée |
 

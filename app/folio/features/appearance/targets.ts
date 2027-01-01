@@ -7,6 +7,11 @@ export type AppearanceTarget = {
     id: string;
 };
 
+/** Clé sous laquelle l'apparence d'un élément est enregistrée. */
+export function getAppearanceKey({ scope, id }: AppearanceTarget) {
+    return `${scope}:${id}`;
+}
+
 /**
  * Seul endroit où les identifiants sont définis. Ils servent à la fois
  * à marquer les éléments dans le DOM et à retrouver leur apparence.

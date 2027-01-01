@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import type { Page, PageUpdate } from "./page.types";
+import { getAppearanceKey, targets } from "../appearance/targets";
 import useSavedFolio, { updateFolio } from "../storage/useSavedFolio";
 
 function setActivePageId(activePageId: string) {
@@ -46,6 +47,21 @@ export default function usePages() {
         []
     );
 
+    /** La page suivante prend sa place, ou la précédente si c'était la dernière. */
+    function deleteActivePage() {
+        if (pages.length === 1) return;
+
+        updateFolio((folio) => {
+            const remaining = folio.pages.filter((page) => page.id !== activePageId);
+            const nextIndex = Math.min(activePageIndex, remaining.length - 1);
+
+            const appearances = { ...folio.appearances };
+            delete appearances[getAppearanceKey(targets.sheet(activePageId))];
+
+            return { ...folio, pages: remaining, activePageId: remaining[nextIndex].id, appearances };
+        });
+    }
+
     function goToPreviousPage() {
         if (activePageIndex > 0) {
             setActivePageId(pages[activePageIndex - 1].id);
@@ -64,6 +80,7 @@ export default function usePages() {
         activePageIndex,
         createPage,
         updatePage,
+        deleteActivePage,
         goToPreviousPage,
         goToNextPage,
     };

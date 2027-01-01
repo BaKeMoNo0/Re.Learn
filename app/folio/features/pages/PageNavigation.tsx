@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import DeletePageButton from "./DeletePageButton";
 import FormatTool from "../sheet/FormatTool";
 import type { SheetFormat } from "../sheet/formats";
 import type { Appearance } from "../appearance/appearance.types";
@@ -13,6 +14,8 @@ type Props = {
     onPrevious: () => void;
     onNext: () => void;
     onCreate: () => void;
+    isBlank: boolean;
+    onDelete: () => void;
     format: SheetFormat;
     onFormatChange: (format: SheetFormat) => void;
     isCustomizing: boolean;
@@ -25,6 +28,8 @@ export default function PageNavigation({
     onPrevious,
     onNext,
     onCreate,
+    isBlank,
+    onDelete,
     format,
     onFormatChange,
     isCustomizing,
@@ -122,6 +127,12 @@ export default function PageNavigation({
                 <span aria-hidden="true">+</span>
                 Nouvelle page
             </button>
+
+            <DeletePageButton
+                isBlank={isBlank}
+                disabled={totalPages === 1}
+                onDelete={onDelete}
+            />
 
             <button
                 type="button"

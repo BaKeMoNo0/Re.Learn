@@ -31,6 +31,7 @@ export default function Folio() {
         activePageIndex,
         createPage,
         updatePage,
+        deleteActivePage,
         goToPreviousPage,
         goToNextPage,
     } = usePages();
@@ -89,6 +90,7 @@ export default function Folio() {
                     onPrevious={goToPreviousPage}
                     onNext={goToNextPage}
                     onCreate={createPage}
+                    onDelete={deleteActivePage}
                     onPageChange={updatePage}
                 />
             </div>

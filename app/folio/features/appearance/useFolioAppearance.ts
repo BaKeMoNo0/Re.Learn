@@ -16,6 +16,8 @@ type Props = {
 /** Ce que les barres d'outils sont en train de modifier. */
 export type EditedAppearance = {
     appearance: Appearance;
+    /** Apparence d'origine, pour pouvoir y revenir. */
+    defaults: Appearance;
     capabilities: AppearanceCapabilities;
     update: (changes: Partial<Appearance>) => void;
 };
@@ -30,6 +32,7 @@ export default function useFolioAppearance({ activePageId, mode, selection }: Pr
 
     const edited: EditedAppearance | null = target && {
         appearance: getAppearance(target),
+        defaults: appearanceDefinitions[target.scope].defaults,
         capabilities: appearanceDefinitions[target.scope].capabilities,
         update: (changes) => updateAppearance(target, changes),
     };

@@ -17,6 +17,7 @@ type PageWorkspaceProps = {
     onPrevious: () => void;
     onNext: () => void;
     onCreate: () => void;
+    onDelete: () => void;
     onPageChange: (pageId: string, updates: PageUpdate) => void;
 };
 
@@ -31,6 +32,7 @@ export default function PageWorkspace({
     onPrevious,
     onNext,
     onCreate,
+    onDelete,
     onPageChange,
 }: PageWorkspaceProps) {
 
@@ -57,6 +59,8 @@ export default function PageWorkspace({
                 onPrevious={onPrevious}
                 onNext={onNext}
                 onCreate={onCreate}
+                isBlank={page.content.trim() === ""}
+                onDelete={onDelete}
                 format={editor.format}
                 onFormatChange={editor.requestFormatChange}
                 isCustomizing={isCustomizing}

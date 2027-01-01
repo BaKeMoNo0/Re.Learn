@@ -25,6 +25,7 @@ type Toolbar = {
     label: string;
     initialTop: number;
     content: ReactNode;
+    onReset: () => void;
 };
 
 function hasEnabledCapabilities(value: unknown): boolean {
@@ -40,7 +41,7 @@ function hasEnabledCapabilities(value: unknown): boolean {
 }
 
 export default function ToolbarManager({
-    edited: { appearance, capabilities, update },
+    edited: { appearance, defaults, capabilities, update },
     getAppearance,
     resetKey,
     visible,
@@ -58,6 +59,7 @@ export default function ToolbarManager({
                     onChange={(colors) => update({ colors })}
                 />
             ),
+            onReset: () => update({ colors: defaults.colors }),
         },
         {
             group: "typography",
@@ -71,6 +73,7 @@ export default function ToolbarManager({
                     onChange={(typography) => update({ typography })}
                 />
             ),
+            onReset: () => update({ typography: defaults.typography }),
         },
         {
             group: "layout",
@@ -84,12 +87,13 @@ export default function ToolbarManager({
                     onChange={(layout) => update({ layout })}
                 />
             ),
+            onReset: () => update({ layout: defaults.layout }),
         },
     ];
 
     return toolbars
         .filter(({ group }) => hasEnabledCapabilities(capabilities[group]))
-        .map(({ group, icon, label, initialTop, content }) => {
+        .map(({ group, icon, label, initialTop, content, onReset }) => {
             const target = targets.toolbar(group);
 
             return (
@@ -105,6 +109,17 @@ export default function ToolbarManager({
                     visible={visible}
                 >
                     {content}
+
+                    {/* Couleurs fixes : il reste lisible même quand celles de la barre ne le sont plus. */}
+                    <button
+                        type="button"
+                        onClick={onReset}
+                        aria-label={`Réinitialiser : ${label}`}
+                        className="mt-5 w-full rounded-lg border border-[#a7a78a] bg-[#ffffe3]
+                                   px-3 py-2 text-sm text-[#454536] hover:bg-[#e7e7d9]"
+                    >
+                        Réinitialiser
+                    </button>
                 </FloatingToolbar>
             );
         });
