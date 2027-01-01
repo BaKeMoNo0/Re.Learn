@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
+import { getSegment, getSerpentine } from "./serpentine";
 
 export type RoadmapStep = {
     id: string;
@@ -19,24 +20,6 @@ type Props = {
     reveal: boolean;
     onRevealed: () => void;
 };
-
-// Position des étapes en %, en serpentin : 8 étapes puis l'arrivée.
-const positions = [
-    [15, 14], [49, 9], [83, 15],
-    [83, 47], [50, 42], [16, 48],
-    [16, 80], [49, 75], [83, 81],
-];
-
-function getSegment(index: number) {
-    const [x1, y1] = positions[index];
-    const [x2, y2] = positions[index + 1];
-
-    // Dans un virage, la courbe passe par l'extérieur de la carte.
-    const isTurn = x1 === x2;
-    const bend = isTurn ? (x1 > 50 ? 104 : -5) : (x1 + x2) / 2;
-
-    return `M ${x1} ${y1} C ${bend} ${y1} ${bend} ${y2} ${x2} ${y2}`;
-}
 
 type NodeState = "done" | "open" | "locked";
 
@@ -68,6 +51,7 @@ function RoadmapNode({ state, icon, name, detail }: {
 export default function Roadmap({ steps, completed, baseHref, goal, reveal, onRevealed }: Props) {
     const maskId = useId();
     const isFinished = completed >= steps.length;
+    const { points, height } = getSerpentine(steps.length + 1); // les étapes, puis l'arrivée
 
     /** Nœud d'une étape (ou de l'arrivée, si step vaut null) non débloquée. */
     function renderLocked(step: RoadmapStep | null, index: number) {
@@ -99,7 +83,8 @@ export default function Roadmap({ steps, completed, baseHref, goal, reveal, onRe
     }
 
     return (
-        <div className="relative lg:h-184">
+        // Une variable CSS, car la hauteur ne s'applique qu'à partir de lg : en dessous, la carte est une liste.
+        <div style={{ "--map-height": `${height}rem` } as CSSProperties} className="relative lg:h-(--map-height)">
             <svg
                 aria-hidden="true"
                 viewBox="0 0 100 100"
@@ -110,7 +95,7 @@ export default function Roadmap({ steps, completed, baseHref, goal, reveal, onRe
                     const isDone = index < completed;
                     const isNew = reveal && index === completed - 1;
                     const line = {
-                        d: getSegment(index),
+                        d: getSegment(points[index], points[index + 1]),
                         fill: "none",
                         stroke: "currentColor",
                         strokeWidth: 2,
@@ -137,7 +122,7 @@ export default function Roadmap({ steps, completed, baseHref, goal, reveal, onRe
 
             <ol className="flex flex-col gap-8 lg:block">
                 {[...steps, null].map((step, index) => {
-                    const [x, y] = positions[index];
+                    const { x, y } = points[index];
                     const isUnlocked = step ? index <= completed : isFinished;
                     const isNew = reveal && index === completed;
 

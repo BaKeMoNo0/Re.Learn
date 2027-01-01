@@ -99,7 +99,7 @@ To add a course: create both folders, then register it in `content/courses.ts` a
 - **Content**: each step has `rows` of scenes (`narration`, `question`, `event`, `activity`) that `MangaPage` lays out as comic panels. Array order is the learning order. An activity scene names its component by id.
 - **Hidden answer**: a course's title and answer must stay hidden until every step is done.
 - **Progress**: `_progress/useProgress.ts` is the only access to `localStorage`. It stores, per course id, the number of completed steps and how many of them the map has already animated. Both are `null` until hydration, so locked content is never decided on the server. Renaming a course id loses its saved progress.
-- **Roadmap** shows locked steps dashed, and animates the newly unlocked one (keyframes in `globals.css`). It has nine hardcoded positions, so a course is limited to eight steps plus the goal.
+- **Roadmap** shows locked steps dashed, and animates the newly unlocked one (keyframes in `globals.css`). `roadmap/serpentine.ts` computes the node positions and the map height for any number of steps.
 
 ### Kept for reuse
 
