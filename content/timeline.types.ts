@@ -1,4 +1,3 @@
-import type { ComponentType } from "react";
 import type { StaticImageData } from "next/image";
 
 export type TimelinePanel = {
@@ -35,7 +34,4 @@ export type TimelineEvent = {
     };
 
     links?: string[];
-
-    /** Mise en page dédiée. Sans elle, l'événement utilise DefaultStory. */
-    Story?: ComponentType<{ event: TimelineEvent }>;
 };

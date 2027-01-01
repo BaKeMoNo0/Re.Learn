@@ -1,9 +1,11 @@
-import type { TimelineEvent } from "./timeline.types";
+import type { ComponentType } from "react";
+import type { TimelineEvent } from "@/content/timeline.types";
 import DefaultStory from "./DefaultStory";
 import TimelineNavigation from "./TimelineNavigation";
 
 type Props = {
     event: TimelineEvent;
+    Story?: ComponentType<{ event: TimelineEvent }>;
     currentIndex: number;
     totalEvents: number;
     onPrevious: () => void;
@@ -11,9 +13,7 @@ type Props = {
     onBack?: () => void;
 };
 
-export default function TimelineDetail({ event, ...navigation }: Props) {
-    const Story = event.Story ?? DefaultStory;
-
+export default function TimelineDetail({ event, Story = DefaultStory, ...navigation }: Props) {
     return (
         <section className="
             w-full overflow-hidden

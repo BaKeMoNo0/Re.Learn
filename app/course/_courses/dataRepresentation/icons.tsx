@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import type { StepId } from "@/content/dataRepresentation/steps";
 
-const drawings = {
+/** Tracés affichés dans StepIcon, sur une grille de 48 × 48. */
+export const icons: Record<StepId, ReactNode> = {
     pascaline: (
         <>
             <path d="M4 18 10 11H38L44 18V36H4ZM4 18H44" />
@@ -51,23 +53,4 @@ const drawings = {
             <path d="M17 11V5M24 11V5M31 11V5M17 43V37M24 43V37M31 43V37M11 17H5M11 24H5M11 31H5M43 17H37M43 24H37M43 31H37" />
         </>
     ),
-} satisfies Record<string, ReactNode>;
-
-export type MachineId = keyof typeof drawings;
-
-export default function MachineIcon({ id, className = "size-14" }: { id: MachineId; className?: string }) {
-    return (
-        <svg
-            aria-hidden="true"
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={className}
-        >
-            {drawings[id]}
-        </svg>
-    );
-}
+};

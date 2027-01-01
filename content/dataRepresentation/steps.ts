@@ -1,20 +1,10 @@
-import type { MangaRow } from "../_components/manga/manga.types";
-import BinaryCards from "./activities/BinaryCards";
-import PunchCards from "./activities/PunchCards";
-import type { MachineId } from "./MachineIcon";
+import type { Step } from "../course.types";
 
-export type Step = {
-    id: MachineId;
-    name: string;
-    date: string;
-    /** Ce que la machine sait faire : affiché sur la carte. */
-    role: string;
-    rows: MangaRow[];
-    /** Ce que l'étape apporte à la question de départ. */
-    finding: string;
-};
+/** Chaque étape a son icône, et chaque activité son composant, dans app/course/_courses/dataRepresentation. */
+export type StepId = "pascaline" | "jacquard" | "babbage" | "analogique" | "binaire" | "z3" | "eniac" | "edvac";
+export type ActivityId = "punchCards" | "binaryCards" | "binaryGrid";
 
-export const steps: Step[] = [
+export const steps: Step<StepId, ActivityId>[] = [
     {
         id: "pascaline",
         name: "La Pascaline",
@@ -52,7 +42,7 @@ export const steps: Step[] = [
                 { type: "narration", text: "Changer de motif oblige à démonter puis remonter le semple, parfois pendant plusieurs jours. Le motif est enfermé dans la machine, et un humain doit l'exécuter sans se tromper." },
                 { type: "question", text: "Comment faire autrement ?" },
             ],
-            [{ type: "activity", title: "Perce tes propres cartes", Activity: PunchCards }],
+            [{ type: "activity", title: "Perce tes propres cartes", activity: "punchCards" }],
             [
                 { type: "event", date: "1725", title: "Bouchon, le ruban perforé", text: "Un trou : l'aiguille passe et le fil est sélectionné. Pas de trou : elle est bloquée. Le motif est encodé sur un support." },
                 { type: "question", text: "Avec un long ruban, comment modifier quelques lignes ?", answer: "Il faut refaire tout le ruban. C'est ce problème que Falcon va résoudre." },
@@ -129,7 +119,7 @@ export const steps: Step[] = [
                 { type: "narration", text: "Jacquard le faisait déjà : un trou, ou pas de trou." },
                 { type: "event", date: "1703", title: "Leibniz, compter", text: "Il décrit l'arithmétique binaire. Avec seulement 0 et 1, chaque position vaut le double de la précédente." },
             ],
-            [{ type: "activity", title: "Compte avec quatre cartes", Activity: BinaryCards }],
+            [{ type: "activity", title: "Compte avec quatre cartes", activity: "binaryCards" }],
             [{ type: "question", text: "On peut compter avec deux symboles. Mais peut-on raisonner ?" }],
             [
                 { type: "event", date: "1854", title: "Boole, raisonner", text: "Il formalise une algèbre où une proposition est vraie ou fausse, et se combine avec ET, OU et NON." },

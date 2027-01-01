@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { TimelinePanel } from "../timeline/timeline.types";
+import type { TimelinePanel } from "@/content/timeline.types";
 
 import SpeechBubble from "../bubbles/SpeechBubble";
 

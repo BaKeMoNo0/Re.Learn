@@ -1,12 +1,16 @@
+import type { ComponentType } from "react";
+import type { Scene, SceneRow } from "@/content/course.types";
 import SpeechBubble from "../bubbles/SpeechBubble";
 import EventsPanel from "../panels/EventsPanel";
 import { keepPunctuation } from "../utils/typography";
-import type { MangaRow, Scene } from "./manga.types";
+
+/** Composant de chaque activité du cours, par nom. */
+type Activities = Record<string, ComponentType>;
 
 // Trame de points, comme sur une planche imprimée.
 const screentone = "bg-[radial-gradient(color-mix(in_srgb,var(--ink)_28%,transparent)_1.2px,transparent_1.2px)] bg-size-[7px_7px]";
 
-function getColumns(row: MangaRow, index: number) {
+function getColumns(row: SceneRow, index: number) {
     if (row.length === 1) return "";
     if (row.length === 3) return "md:grid-cols-3";
 
@@ -14,7 +18,7 @@ function getColumns(row: MangaRow, index: number) {
     return index % 2 === 0 ? "md:grid-cols-[3fr_2fr]" : "md:grid-cols-[2fr_3fr]";
 }
 
-function SceneContent({ scene }: { scene: Scene }) {
+function SceneContent({ scene, activities }: { scene: Scene; activities: Activities }) {
     switch (scene.type) {
         case "narration":
             return <p className="max-w-prose whitespace-pre-line text-lg leading-relaxed">{keepPunctuation(scene.text)}</p>;
@@ -58,17 +62,20 @@ function SceneContent({ scene }: { scene: Scene }) {
                 </details>
             );
 
-        case "activity":
+        case "activity": {
+            const Activity = activities[scene.activity];
+
             return (
                 <div className="w-full">
                     <h2 className="mb-5 text-2xl font-medium tracking-tight">{scene.title}</h2>
-                    <scene.Activity />
+                    <Activity />
                 </div>
             );
+        }
     }
 }
 
-export default function MangaPage({ rows }: { rows: MangaRow[] }) {
+export default function MangaPage({ rows, activities }: { rows: SceneRow[]; activities: Activities }) {
     return (
         <div className="flex flex-col gap-3">
             {rows.map((row, rowIndex) => (
@@ -80,7 +87,7 @@ export default function MangaPage({ rows }: { rows: MangaRow[] }) {
                                 scene.type === "question" ? screentone : ""
                             }`}
                         >
-                            <SceneContent scene={scene} />
+                            <SceneContent scene={scene} activities={activities} />
                         </section>
                     ))}
                 </div>

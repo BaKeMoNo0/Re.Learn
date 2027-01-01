@@ -1,5 +1,7 @@
-import type { TimelineEvent } from "../../_components/timeline/timeline.types";
-import EventsPanel from "../../_components/panels/EventsPanel";
+"use client"; // Passée en prop à Timeline, qui s'exécute dans le navigateur.
+
+import type { TimelineEvent } from "@/content/timeline.types";
+import EventsPanel from "../../../_components/panels/EventsPanel";
 
 type Props = {
     event: TimelineEvent;

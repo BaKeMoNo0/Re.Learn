@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { courses } from "@/content/courses";
 import CourseQuestions from "./_components/CourseQuestions";
-import { courses } from "./courses";
 
 export const metadata: Metadata = {
     title: "Cours | Re.Learn",
 };
+
+// Le reste du cours (titre, réponse, étapes) n'est pas envoyé au navigateur.
+const questions = courses.map(({ id, question, topic }) => ({
+    href: `/course/${id}`,
+    question,
+    topic,
+}));
 
 export default function CoursePage() {
     return (
@@ -20,7 +27,7 @@ export default function CoursePage() {
                 Re.Learn
             </Link>
 
-            <CourseQuestions courses={courses} />
+            <CourseQuestions courses={questions} />
         </main>
     );
 }

@@ -1,26 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import MangaPage from "../_components/manga/MangaPage";
-import useProgress from "../_components/roadmap/useProgress";
-import { dataRepresentation as course } from "./course";
-import MachineIcon from "./MachineIcon";
-import { steps } from "./steps";
+import useProgress from "../_progress/useProgress";
+
+type Props = {
+    courseId: string;
+    index: number;
+    isLast: boolean;
+    name: string;
+    date: string;
+    finding: string;
+    icon: ReactNode;
+    /** Contenu de l'étape, affiché seulement si elle est débloquée. */
+    children: ReactNode;
+};
 
 // Lignes de vitesse derrière la machine, comme sur une case d'ouverture.
 const speedLines =
     "bg-[repeating-conic-gradient(from_0deg_at_72%_50%,color-mix(in_srgb,var(--ink)_16%,transparent)_0deg_1.2deg,transparent_1.2deg_6deg)]";
 
-export default function MachineLesson({ index }: { index: number }) {
-    const { completed, completeStep } = useProgress(course.id);
-    const step = steps[index];
-    const isLast = index === steps.length - 1;
+export default function CourseStep({ courseId, index, isLast, name, date, finding, icon, children }: Props) {
+    const { completed, completeStep } = useProgress(courseId);
+    const courseHref = `/course/${courseId}`;
 
     return (
         <main className="flex-1 bg-paper px-4 py-8 font-sans text-ink sm:px-12 sm:py-10">
             <div className="mx-auto max-w-5xl">
-                <Link href={course.href} className="rounded-sm text-lg font-medium outline-offset-8 focus-visible:outline-2">
+                <Link href={courseHref} className="rounded-sm text-lg font-medium outline-offset-8 focus-visible:outline-2">
                     Retour à la carte
                 </Link>
 
@@ -35,24 +43,24 @@ export default function MachineLesson({ index }: { index: number }) {
                     <article className="mt-8 flex flex-col gap-3">
                         <header className={`grid items-center gap-6 border-[3px] border-ink p-6 sm:grid-cols-[3fr_2fr] sm:p-10 ${speedLines}`}>
                             <div className="justify-self-start bg-paper p-4">
-                                <p className="text-lg">{step.date}</p>
+                                <p className="text-lg">{date}</p>
                                 <h1 className="mt-1 text-4xl font-medium leading-none tracking-[-0.03em] sm:text-6xl">
-                                    {step.name}
+                                    {name}
                                 </h1>
                             </div>
                             <div className="justify-self-center rounded-full border-[3px] border-ink bg-paper p-7">
-                                <MachineIcon id={step.id} className="size-28 sm:size-36" />
+                                {icon}
                             </div>
                         </header>
 
-                        <MangaPage rows={step.rows} />
+                        {children}
 
                         <footer className="bg-ink p-6 text-paper sm:p-10">
                             <h2 className="text-lg">Ce qu&apos;on retient</h2>
-                            <p className="mt-2 max-w-3xl text-2xl font-medium leading-snug tracking-tight">{step.finding}</p>
+                            <p className="mt-2 max-w-3xl text-2xl font-medium leading-snug tracking-tight">{finding}</p>
 
                             <Link
-                                href={course.href}
+                                href={courseHref}
                                 onClick={() => completeStep(index)}
                                 className="mt-8 inline-block border-2 border-paper px-5 py-3 text-lg font-medium outline-offset-4 hover:bg-paper hover:text-ink focus-visible:outline-2"
                             >

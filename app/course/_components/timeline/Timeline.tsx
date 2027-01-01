@@ -1,16 +1,18 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import TimelineOverview from "./TimelineOverview";
 import TimelineDetail from "./TimelineDetail";
-import type { TimelineEvent } from "./timeline.types";
+import type { TimelineEvent } from "@/content/timeline.types";
 
 type Props = {
     events: TimelineEvent[];
+    /** Mises en page dédiées, par identifiant d'événement. Les autres utilisent DefaultStory. */
+    stories?: Record<string, ComponentType<{ event: TimelineEvent }>>;
 };
 
-export default function Timeline({ events }: Props) {
+export default function Timeline({ events, stories = {} }: Props) {
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
     const selectedIndex = events.findIndex((event) => event.id === selectedEventId);
@@ -33,6 +35,7 @@ export default function Timeline({ events }: Props) {
             {selectedEvent && (
                 <TimelineDetail
                     event={selectedEvent}
+                    Story={stories[selectedEvent.id]}
                     currentIndex={selectedIndex}
                     totalEvents={events.length}
                     onPrevious={() => navigateEvent(-1)}

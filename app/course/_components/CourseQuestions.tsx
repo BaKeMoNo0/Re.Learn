@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { Fragment, useState } from "react";
-import type { Course } from "../courses";
 import { keepPunctuation } from "./utils/typography";
 
 type Props = {
-    courses: Course[];
+    courses: { href: string; question: string; topic?: string }[];
 };
 
 const linkStyle =

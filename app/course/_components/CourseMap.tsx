@@ -2,20 +2,17 @@
 
 import Link from "next/link";
 
-import Roadmap from "../_components/roadmap/Roadmap";
-import useProgress from "../_components/roadmap/useProgress";
-import { dataRepresentation as course } from "./course";
-import MachineIcon from "./MachineIcon";
-import { steps } from "./steps";
+import type { Course } from "@/content/course.types";
+import useProgress from "../_progress/useProgress";
+import Roadmap, { type RoadmapStep } from "./roadmap/Roadmap";
 
-const roadmapSteps = steps.map(({ id, name, role }) => ({
-    id,
-    name,
-    role,
-    icon: <MachineIcon id={id} />,
-}));
+type Props = {
+    course: Omit<Course, "steps">;
+    steps: RoadmapStep[];
+};
 
-export default function DataRepresentation() {
+/** Page d'un cours : sa question, la carte des étapes, puis le titre et la réponse une fois terminé. */
+export default function CourseMap({ course, steps }: Props) {
     const { completed, revealed, markRevealed, reset } = useProgress(course.id);
     const count = completed ?? 0;
     const isFinished = count >= steps.length;
@@ -36,7 +33,9 @@ export default function DataRepresentation() {
                         <p>Tu as découvert le titre de ce cours :</p>
                         <h2 className="mt-1 text-3xl font-medium tracking-tight sm:text-4xl">{course.title}</h2>
                         <p className="mt-5 max-w-prose text-lg leading-relaxed">{course.answer}</p>
-                        <p className="mt-4 max-w-prose text-lg leading-relaxed">{course.nextQuestion}</p>
+                        {course.nextQuestion && (
+                            <p className="mt-4 max-w-prose text-lg leading-relaxed">{course.nextQuestion}</p>
+                        )}
                     </div>
                 ) : (
                     <p className="mt-6 max-w-prose text-lg leading-relaxed">
@@ -45,7 +44,7 @@ export default function DataRepresentation() {
                 )}
 
                 <p className="mt-6">
-                    {count} étape{count > 1 && "s"} terminée{count > 1 && "s"} sur {count == steps.length ? "8" : "?"}.
+                    {count} étape{count > 1 && "s"} terminée{count > 1 && "s"} sur {isFinished ? steps.length : "?"}.
                     {count > 0 && (
                         <button
                             type="button"
@@ -62,9 +61,9 @@ export default function DataRepresentation() {
 
             <div className="mx-auto mt-14 max-w-6xl">
                 <Roadmap
-                    steps={roadmapSteps}
+                    steps={steps}
                     completed={count}
-                    baseHref={course.href}
+                    baseHref={`/course/${course.id}`}
                     goal={course.title}
                     reveal={revealed !== null && revealed < count}
                     onRevealed={markRevealed}
