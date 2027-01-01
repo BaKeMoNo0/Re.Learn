@@ -66,16 +66,16 @@ Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4. Tailwind runs throu
 
 ## Architecture
 
-Two areas hang off the home page: `/folio` and `/course`. Courses may import from the Folio, to show its pages; the Folio never imports from `app/course`. There is no backend. State is in-memory React state, except course progress and the Folio's pages and appearances, kept in `localStorage`.
+Two areas hang off the home page: `/folio` and `/course`. Courses may import from the Folio, to show its pages; the Folio never imports from `app/course`. What both need is shared at the root of `app/` (`_progress`) or in `content/`. There is no backend. State is in-memory React state, except course progress and the Folio's pages and appearances, kept in `localStorage`.
 
 ### Folio (`app/folio`): paged note editor with a customizable interface
 
-`page.tsx` composes the hooks and passes their results down as props; there is no React context or store library.
+`Folio.tsx` composes the hooks and passes their results down as props; `page.tsx` is a server component that only gives it the course outlines (ids and step names), to keep the course text out of the Folio's bundle; there is no React context or store library.
 
 - **Storage**: `storage/useSavedFolio.ts` is the only access to `localStorage`, and the single source of truth for pages, active page, modified appearances and attachments: `usePages` and `useAppearance` read from it and write through `updateFolio`, which saves at once and keeps tabs in sync. Zoom and toolbar positions are not saved. The Folio stays invisible until hydration, since the server doesn't know the saved data.
 - **Saved format**: `storage/savedFolio.ts` holds the `SavedFolio` type, the blank Folio and `readSavedFolio`, which repairs what it can: a damaged page or color must not lose the rest. New `Appearance` fields are filled from the definitions, so they need no new `version`. Increase it only for a change that old saves can't be read with, and convert them there, since a rejected save is overwritten by the next edit.
 - **Pages**: `usePages` exposes the page list (content and format) and the active page. There is always an active page. The first page has a fixed id because a random one would break prerendering. Deleting a page also deletes its appearance and attachments; the last page can't be deleted.
-- **Attachments**: `attachments/` links a page to a course step (`courseId`, `stepId`, `pageId`). It is a link, not a copy: a page exists once and is edited only in the Folio. Renaming a step id in `content/` loses its attachments.
+- **Attachments**: `attachments/` links a page to a course step (`courseId`, `stepId`, `pageId`). It is a link, not a copy: a page exists once and is edited only in the Folio. Renaming a step id in `content/` loses its attachments. `AttachmentMenu` edits them from the Folio and must not name locked steps. Opening a page from a course goes through `/folio?course=…&step=…`, which `BackToStep` reads to offer the way back.
 - **Editor modes**: `useEditorController` holds the mode and selection. In `edit` mode the toolbars act on the active sheet. In `customize` mode they act on whichever element is selected, including the interface itself.
 - **Targets**: `appearance/targets.ts` is the only place element ids are defined. A target (`scope` + `id`) both marks the element in the DOM and keys its appearance.
 - **Selection** goes through DOM attributes, handled only in `editor/selection/selection.dom.ts`: components spread `selectionAttributes(target, type)` (or `selectionIgnore` to opt a subtree out), and a single `onPointerDown` on the Folio root calls `findSelection`.
@@ -99,10 +99,10 @@ A course is split in two, linked by ids:
 
 To add a course: create both folders, then register it in `content/courses.ts` and `_courses/index.ts`. Routes, map and progress need no change. A course that needs a different layout can have its own `app/course/<id>/page.tsx`, which takes priority over `[course]`.
 
-- **Routes**: `[course]/page.tsx` renders `CourseMap`, and `[course]/[step]/page.tsx` renders `CourseStep`. Pages are server components: they look up the course and pass the client components only the data they display.
+- **Routes**: `[course]/page.tsx` renders `CourseMap`, and `[course]/[step]/page.tsx` renders `CourseStep`. Next hides the page being left instead of unmounting it (`cacheComponents`), so anything in the top layer (modal, fullscreen) must be closed in an effect cleanup. Pages are server components: they look up the course and pass the client components only the data they display.
 - **Content**: each step has `rows` of scenes (`narration`, `question`, `event`, `activity`) that `MangaPage` lays out as comic panels. Array order is the learning order. An activity scene names its component by id.
 - **Hidden answer**: a course's title and answer must stay hidden until every step is done.
-- **Progress**: `_progress/useProgress.ts` is the only access to `localStorage`. It stores, per course id, the number of completed steps and how many of them the map has already animated. Both are `null` until hydration, so locked content is never decided on the server. Renaming a course id loses its saved progress.
+- **Progress**: `app/_progress/useProgress.ts` is the only access to saved progress. It stores, per course id, the number of completed steps and how many of them the map has already animated. Both are `null` until hydration, so locked content is never decided on the server. Renaming a course id loses its saved progress.
 - **Personal pages**: `_components/pages/StepPages.tsx` shows the Folio pages attached to a step, below it, and lets the reader choose them by their first line. The map shows how many a step has.
 - **Roadmap** shows locked steps dashed, and animates the newly unlocked one (keyframes in `globals.css`). `roadmap/serpentine.ts` computes the node positions and the map height for any number of steps.
 

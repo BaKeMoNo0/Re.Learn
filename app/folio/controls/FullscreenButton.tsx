@@ -12,10 +12,11 @@ export default function FullscreenButton({ containerRef }: FullscreenButtonProps
     const [isFullscreen, setIsFullscreen] = useState(false);
 
     useEffect(() => {
+        const container = containerRef.current;
 
         const handleFullscreenChange = () => {
             setIsFullscreen(
-                document.fullscreenElement === containerRef.current
+                document.fullscreenElement === container
             );
         };
 
@@ -29,6 +30,14 @@ export default function FullscreenButton({ containerRef }: FullscreenButtonProps
                 "fullscreenchange",
                 handleFullscreenChange
             );
+
+            // Next cache la page quittée sans la démonter : toujours en plein écran,
+            // elle resterait invisible et bloquerait les clics sur la page suivante.
+            if (container && document.fullscreenElement === container) {
+                document.exitFullscreen().catch(() => {});
+            }
+
+            setIsFullscreen(false);
         };
     }, [containerRef]);
 

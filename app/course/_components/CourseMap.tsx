@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import type { Course } from "@/content/course.types";
 import useAttachments from "../../folio/features/attachments/useAttachments";
-import useProgress from "../_progress/useProgress";
+import useProgress from "../../_progress/useProgress";
 import Roadmap, { type RoadmapStep } from "./roadmap/Roadmap";
 
 type Props = {

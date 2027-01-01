@@ -9,7 +9,7 @@
 | 3. Sauvegarde de Folio | Retrouver ses pages et leur apparence après un rechargement | Validée |
 | 4. Supprimer et réinitialiser dans Folio | Pouvoir retirer une page et revenir à l'apparence d'origine | Validée |
 | 5. Pages de Folio dans un cours | Joindre des pages à une étape et les y lire | Validée |
-| 6. Aller-retour | Joindre une page depuis Folio, l'ouvrir depuis un cours pour la modifier, revenir | Proposée |
+| 6. Aller-retour | Joindre une page depuis Folio, l'ouvrir depuis un cours pour la modifier, revenir | Validée |
 
 ## Plus tard
 

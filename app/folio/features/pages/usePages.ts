@@ -5,7 +5,7 @@ import type { Page, PageUpdate } from "./page.types";
 import { getAppearanceKey, targets } from "../appearance/targets";
 import useSavedFolio, { updateFolio } from "../storage/useSavedFolio";
 
-function setActivePageId(activePageId: string) {
+export function setActivePageId(activePageId: string) {
     updateFolio((folio) => ({ ...folio, activePageId }));
 }
 

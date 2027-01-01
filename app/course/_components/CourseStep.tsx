@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import useProgress from "../_progress/useProgress";
+import useProgress from "../../_progress/useProgress";
 import StepPages from "./pages/StepPages";
 
 type Props = {

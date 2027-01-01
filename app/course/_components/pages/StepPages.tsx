@@ -6,6 +6,7 @@ import useAppearance from "../../../folio/features/appearance/useAppearance";
 import type { StepReference } from "../../../folio/features/attachments/attachment.types";
 import useAttachments from "../../../folio/features/attachments/useAttachments";
 import { getFirstLine } from "../../../folio/features/pages/page.utils";
+import { setActivePageId } from "../../../folio/features/pages/usePages";
 import SheetView from "../../../folio/features/sheet/SheetView";
 import useSavedFolio from "../../../folio/features/storage/useSavedFolio";
 
@@ -14,6 +15,8 @@ const linkStyle = "cursor-pointer rounded-sm underline underline-offset-4 outlin
 /** Les pages du Folio jointes à une étape, et la liste pour en choisir d'autres. */
 export default function StepPages({ courseId, stepId }: StepReference) {
     const { pages } = useSavedFolio();
+    // L'étape est dans l'adresse pour que Folio propose d'y revenir (BackToStep).
+    const folioHref = `/folio?course=${courseId}&step=${stepId}`;
     const { getAppearance } = useAppearance();
     const { getAttachedPageIds, toggleAttachment } = useAttachments();
 
@@ -34,8 +37,18 @@ export default function StepPages({ courseId, stepId }: StepReference) {
                 <ul className="mt-6 flex flex-wrap items-start gap-6">
                     {attachedPages.map((page) => (
                         // Une feuille garde sa taille réelle : sur un petit écran, elle défile.
-                        <li key={page.id} className="max-w-full overflow-x-auto">
-                            <SheetView page={page} appearance={getAppearance(targets.sheet(page.id))} />
+                        <li key={page.id} className="max-w-full">
+                            <div className="overflow-x-auto">
+                                <SheetView page={page} appearance={getAppearance(targets.sheet(page.id))} />
+                            </div>
+                            <Link
+                                href={folioHref}
+                                onClick={() => setActivePageId(page.id)}
+                                aria-label={`Modifier dans Folio : ${getFirstLine(page.content) || "page vide"}`}
+                                className={`mt-2 inline-block ${linkStyle}`}
+                            >
+                                Modifier dans Folio
+                            </Link>
                         </li>
                     ))}
                 </ul>
@@ -44,7 +57,7 @@ export default function StepPages({ courseId, stepId }: StepReference) {
             {choices.length === 0 ? (
                 <p className="mt-6">
                     Tu n&apos;as pas encore écrit de fiche.{" "}
-                    <Link href="/folio" className={linkStyle}>En écrire une dans Folio</Link>
+                    <Link href={folioHref} className={linkStyle}>En écrire une dans Folio</Link>
                 </p>
             ) : (
                 <details className="mt-6">
