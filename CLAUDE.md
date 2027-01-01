@@ -28,6 +28,7 @@ Tu es mon partenaire de développement sur Re.Learn, mon espace pour reprendre l
 - Une phase a un objectif, un périmètre, des fichiers concernés et un critère de fin vérifiable. Je dois pouvoir la relire en une fois.
 - Avant de coder, présente-la en quelques lignes et attends mon accord.
 - À la fin, arrête-toi et résume : ce qui a changé et pourquoi, ce que tu as vérifié (types, lint, page dans le navigateur), ce que je dois trancher, et la phase suivante. Attends VALIDER, MODIFIER ou STOP.
+- Chaque phase se fait sur sa propre branche temporaire. Quand je la valide : commit, push, fusion dans `main`, push de `main`, puis suppression de la branche, en local et sur GitHub.
 
 ### Demande-moi avant de
 
@@ -65,17 +66,19 @@ Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4. Tailwind runs throu
 
 ## Architecture
 
-Two independent areas hang off the home page: `/folio` and `/course`. There is no backend. State is in-memory React state, except course progress, kept in `localStorage`.
+Two independent areas hang off the home page: `/folio` and `/course`. There is no backend. State is in-memory React state, except course progress and the Folio's pages and appearances, kept in `localStorage`.
 
 ### Folio (`app/folio`): paged note editor with a customizable interface
 
 `page.tsx` composes the hooks and passes their results down as props; there is no React context or store library.
 
-- **Pages**: `usePages` owns the page list (content and format) and the active page. There is always an active page. The first page has a fixed id because a random one would break prerendering.
+- **Storage**: `storage/useSavedFolio.ts` is the only access to `localStorage`, and the single source of truth for pages, active page and modified appearances: `usePages` and `useAppearance` read from it and write through `updateFolio`, which saves at once and keeps tabs in sync. Zoom and toolbar positions are not saved. The Folio stays invisible until hydration, since the server doesn't know the saved data.
+- **Saved format**: `storage/savedFolio.ts` holds the `SavedFolio` type, the blank Folio and `readSavedFolio`, which repairs what it can: a damaged page or color must not lose the rest. New `Appearance` fields are filled from the definitions, so they need no new `version`. Increase it only for a change that old saves can't be read with, and convert them there, since a rejected save is overwritten by the next edit.
+- **Pages**: `usePages` exposes the page list (content and format) and the active page. There is always an active page. The first page has a fixed id because a random one would break prerendering.
 - **Editor modes**: `useEditorController` holds the mode and selection. In `edit` mode the toolbars act on the active sheet. In `customize` mode they act on whichever element is selected, including the interface itself.
 - **Targets**: `appearance/targets.ts` is the only place element ids are defined. A target (`scope` + `id`) both marks the element in the DOM and keys its appearance.
 - **Selection** goes through DOM attributes, handled only in `editor/selection/selection.dom.ts`: components spread `selectionAttributes(target, type)` (or `selectionIgnore` to opt a subtree out), and a single `onPointerDown` on the Folio root calls `findSelection`.
-- **Appearance**: `appearance/definitions/` holds one file per kind of element, with its default `Appearance` (colors, typography, layout) and its capabilities (what is editable, slider bounds). `useAppearance` stores only modified appearances. `useFolioAppearance` returns `getAppearance(target)` and `edited`, what the toolbars currently modify.
+- **Appearance**: `appearance/definitions/` holds one file per kind of element, with its default `Appearance` (colors, typography, layout) and its capabilities (what is editable, slider bounds). Only modified appearances are stored. `useFolioAppearance` returns `getAppearance(target)` and `edited`, what the toolbars currently modify.
 - **Toolbars**: `ToolbarManager` lists them, one per `Appearance` group, and hides a toolbar when its whole group is disabled. Tool panels are built from `toolbar/fields/`, whose fields render nothing when their capability is disabled.
 
 To make a new kind of element customizable: add a definition file, register it in `definitions/index.ts`, add its target to `targets.ts`, then spread `selectionAttributes` on the element and style it with `getAppearance`.

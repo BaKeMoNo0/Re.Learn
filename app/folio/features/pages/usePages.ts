@@ -1,18 +1,15 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { Page, PageUpdate } from "./page.types";
-import type { SheetFormat } from "../sheet/formats";
+import useSavedFolio, { updateFolio } from "../storage/useSavedFolio";
 
-export default function usePages(
-    initialFormat: SheetFormat
-) {
-    // Identifiant fixe pour la première page : une valeur aléatoire
-    // serait différente entre le rendu serveur et le navigateur.
-    const [pages, setPages] = useState<Page[]>(() => [
-        { id: "page-1", title: "Page 1", content: "", format: initialFormat },
-    ]);
-    const [activePageId, setActivePageId] = useState(pages[0].id);
+function setActivePageId(activePageId: string) {
+    updateFolio((folio) => ({ ...folio, activePageId }));
+}
+
+export default function usePages() {
+    const { pages, activePageId } = useSavedFolio();
 
     const activePageIndex = pages.findIndex(
         (page) => page.id === activePageId
@@ -28,19 +25,23 @@ export default function usePages(
             format: activePage.format
         };
 
-        setPages((currentPages) => [...currentPages, newPage]);
-        setActivePageId(newPage.id);
+        updateFolio((folio) => ({
+            ...folio,
+            pages: [...folio.pages, newPage],
+            activePageId: newPage.id,
+        }));
     }
 
     const updatePage = useCallback(
         (pageId: string, updates: PageUpdate) => {
-            setPages((currentPages) =>
-                currentPages.map((page) =>
+            updateFolio((folio) => ({
+                ...folio,
+                pages: folio.pages.map((page) =>
                     page.id === pageId
                         ? { ...page, ...updates }
                         : page
-                )
-            );
+                ),
+            }));
         },
         []
     );

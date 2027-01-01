@@ -11,6 +11,7 @@ import useEditorController from "./features/editor/controller/useEditorControlle
 import { findSelection, selectionAttributes } from "./features/editor/selection/selection.dom";
 import PageWorkspace from "./features/pages/PageWorkspace";
 import usePages from "./features/pages/usePages";
+import { useIsFolioLoaded } from "./features/storage/useSavedFolio";
 import ToolbarManager from "./features/toolbar/ToolbarManager";
 import useToolbars from "./features/toolbar/useToolbars";
 import useZoom from "./features/zoom/useZoom";
@@ -19,6 +20,7 @@ import Zoom from "./features/zoom/Zoom";
 export default function Folio() {
     const containerRef = useRef<HTMLDivElement>(null);
 
+    const isLoaded = useIsFolioLoaded();
     const zoom = useZoom();
     const toolbars = useToolbars();
     const editor = useEditorController();
@@ -31,7 +33,7 @@ export default function Folio() {
         updatePage,
         goToPreviousPage,
         goToNextPage,
-    } = usePages("A6");
+    } = usePages();
 
     const { getAppearance, edited } = useFolioAppearance({
         activePageId: activePage.id,
@@ -57,7 +59,10 @@ export default function Folio() {
                 color: folioAppearance.colors.color,
                 fontFamily: folioAppearance.typography.fontFamily,
             }}
-            className="min-h-0 flex-1 overflow-auto flex flex-col items-center justify-start gap-4 p-4"
+            // Caché avant la lecture de la sauvegarde, pour ne pas montrer une page vierge.
+            className={`min-h-0 flex-1 overflow-auto flex flex-col items-center justify-start gap-4 p-4 ${
+                isLoaded ? "" : "invisible"
+            }`}
             onPointerDown={handlePointerDown}
         >
             <Zoom zoom={zoom} />

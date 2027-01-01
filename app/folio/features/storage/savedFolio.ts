@@ -1,0 +1,111 @@
+import type { Appearance } from "../appearance/appearance.types";
+import { appearanceDefinitions, isAppearanceScope } from "../appearance/definitions";
+import type { Page } from "../pages/page.types";
+import { formats, type SheetFormat } from "../sheet/formats";
+
+/** Tout ce qui est conservé d'une visite à l'autre. */
+export type SavedFolio = {
+    /** À augmenter si ce type change, pour reconnaître les anciennes sauvegardes. */
+    version: 1;
+    /** Contient toujours au moins une page. */
+    pages: Page[];
+    activePageId: string;
+    /** Uniquement les apparences modifiées, par cible ("scope:id"). */
+    appearances: Record<string, Appearance>;
+};
+
+// Identifiant fixe pour la première page : une valeur aléatoire
+// serait différente entre le rendu serveur et le navigateur.
+export const initialFolio: SavedFolio = {
+    version: 1,
+    pages: [{ id: "page-1", title: "Page 1", content: "", format: "A6" }],
+    activePageId: "page-1",
+    appearances: {},
+};
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isFormat(value: unknown): value is SheetFormat {
+    return typeof value === "string" && Object.hasOwn(formats, value);
+}
+
+/** Sans identifiant ni texte, il n'y a rien à sauver : la page est ignorée. */
+function readPage(saved: unknown): Page | null {
+    if (!isObject(saved)) return null;
+
+    const { id, title, content, format } = saved;
+
+    if (typeof id !== "string" || typeof content !== "string") return null;
+
+    return {
+        id,
+        title: typeof title === "string" ? title : "Page",
+        content,
+        // À défaut, le plus grand format : c'est celui qui cache le moins de texte.
+        format: isFormat(format) ? format : "A4",
+    };
+}
+
+/** Parcourt le modèle et garde les valeurs enregistrées du même type, sinon celles du modèle. */
+function completeWith<T>(model: T, saved: unknown): T {
+    if (isObject(model)) {
+        const source = isObject(saved) ? saved : {};
+
+        return Object.fromEntries(
+            Object.entries(model).map(([key, value]) => [key, completeWith(value, source[key])])
+        ) as T;
+    }
+
+    // Seule l'image de fond vaut null par défaut. Renseignée, c'est une adresse.
+    const expectedType = model === null ? "string" : typeof model;
+
+    return typeof saved === expectedType ? (saved as T) : model;
+}
+
+function readAppearances(saved: unknown): SavedFolio["appearances"] {
+    if (!isObject(saved)) return {};
+
+    return Object.fromEntries(
+        Object.entries(saved).flatMap(([key, appearance]) => {
+            const scope = key.split(":")[0];
+
+            return isAppearanceScope(scope)
+                ? [[key, completeWith(appearanceDefinitions[scope].defaults, appearance)]]
+                : [];
+        })
+    );
+}
+
+/**
+ * Relit une sauvegarde en réparant ce qui peut l'être : une page ou une couleur
+ * abîmée ne doit pas faire perdre le reste. Renvoie null s'il n'y a rien à
+ * récupérer : Folio repart alors d'une page vierge.
+ */
+export function readSavedFolio(raw: string | null): SavedFolio | null {
+    if (raw === null) return null;
+
+    let saved: unknown;
+
+    try {
+        saved = JSON.parse(raw);
+    } catch {
+        return null;
+    }
+
+    if (!isObject(saved) || saved.version !== initialFolio.version || !Array.isArray(saved.pages)) return null;
+
+    const pages = saved.pages.map(readPage).filter((page) => page !== null);
+
+    if (pages.length === 0) return null;
+
+    const activePage = pages.find(({ id }) => id === saved.activePageId) ?? pages[0];
+
+    return {
+        version: initialFolio.version,
+        pages,
+        activePageId: activePage.id,
+        appearances: readAppearances(saved.appearances),
+    };
+}
