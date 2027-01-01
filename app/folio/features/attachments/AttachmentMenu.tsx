@@ -2,6 +2,9 @@
 
 import { useId } from "react";
 import useProgress from "../../../_progress/useProgress";
+import Popover from "../../controls/Popover";
+import { filePages } from "../pages/pageMoves";
+import { updateFolio } from "../storage/useSavedFolio";
 import type { CourseOutline } from "./attachment.types";
 import useAttachments from "./useAttachments";
 
@@ -68,22 +71,33 @@ export default function AttachmentMenu({ pageId, attachmentCount, courses, disab
                     : `Jointe à ${attachmentCount} étape${attachmentCount > 1 ? "s" : ""} de cours`}
             </button>
 
-            {/* popover : le navigateur gère l'ouverture, Échap et le clic en dehors. */}
-            <div
-                id={menuId}
-                popover="auto"
-                role="dialog"
-                aria-label="Joindre cette page à un cours"
-                className="m-auto max-h-[80vh] w-full max-w-sm overflow-y-auto rounded-xl border border-[#d5d5b5]
-                           bg-[#ffffe3] p-6 text-base text-[#454536] shadow-xl backdrop:bg-black/20"
-            >
-                <h2 className="text-lg font-semibold">Joindre cette page à un cours</h2>
+            <Popover id={menuId} title="Joindre cette page à un cours">
                 <p className="mt-1 text-sm">Les étapes verrouillées ne sont pas proposées.</p>
 
                 {courses.map((course) => (
                     <CourseSteps key={course.id} course={course} pageId={pageId} />
                 ))}
-            </div>
+
+                <div className="mt-5 border-t border-[#d5d5b5] pt-4">
+                    <button
+                        type="button"
+                        disabled={attachmentCount === 0}
+                        onClick={(event) => {
+                            // À fermer d'abord : une fois la page rangée, ce bouton peut être
+                            // désactivé, et le navigateur ignorerait popoverTargetAction.
+                            event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+                            updateFolio((folio) => filePages(folio, [pageId]));
+                        }}
+                        className="rounded-lg bg-[#777b5b] px-4 py-2 text-white hover:bg-[#62664a]
+                                   disabled:cursor-default disabled:opacity-40"
+                    >
+                        Ranger dans le cours
+                    </button>
+                    <p className="mt-2 text-sm">
+                        La page quitte Folio. Pour la modifier, rouvre-la depuis son étape.
+                    </p>
+                </div>
+            </Popover>
         </>
     );
 }

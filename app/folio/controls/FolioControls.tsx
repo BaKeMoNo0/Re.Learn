@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import FilesMenu from "../features/files/FilesMenu";
 import ControlButton from "./ControlButton";
 import FocusButton from "./FocusButton";
 import FullscreenButton from "./FullscreenButton";
@@ -27,6 +28,8 @@ export default function FolioControls({
             <button type="button" onClick={onToggleCustomization}>
                 {isCustomizing ? "Terminer" : "Personnaliser"}
             </button>
+
+            <FilesMenu />
 
             <FullscreenButton containerRef={containerRef} />
 

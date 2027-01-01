@@ -1,5 +1,6 @@
 "use client";
 
+import { reopenIfDetached } from "../pages/pageMoves";
 import useSavedFolio, { updateFolio } from "../storage/useSavedFolio";
 import type { Attachment, StepReference } from "./attachment.types";
 
@@ -15,7 +16,9 @@ function toggleAttachment(target: Attachment) {
         );
         const wasAttached = others.length < folio.attachments.length;
 
-        return { ...folio, attachments: wasAttached ? others : [...others, target] };
+        const attachments = wasAttached ? others : [...others, target];
+
+        return reopenIfDetached({ ...folio, attachments }, target.pageId);
     });
 }
 

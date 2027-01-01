@@ -133,7 +133,7 @@ export default function PageNavigation({
             <DeletePageButton
                 isBlank={isBlank}
                 attachmentCount={attachmentCount}
-                disabled={totalPages === 1}
+                disabled={totalPages === 1 && isBlank && attachmentCount === 0}
                 onDelete={onDelete}
             />
 

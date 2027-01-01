@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback } from "react";
-import type { Page, PageUpdate } from "./page.types";
-import { getAppearanceKey, targets } from "../appearance/targets";
+import type { PageUpdate } from "./page.types";
+import { deletePages } from "./pageMoves";
+import { createBlankPage } from "../storage/savedFolio";
 import useSavedFolio, { updateFolio } from "../storage/useSavedFolio";
 
-export function setActivePageId(activePageId: string) {
+function setActivePageId(activePageId: string) {
     updateFolio((folio) => ({ ...folio, activePageId }));
 }
 
@@ -20,12 +21,7 @@ export default function usePages() {
     const attachmentCount = attachments.filter(({ pageId }) => pageId === activePageId).length;
 
     function createPage() {
-        const newPage: Page = {
-            id: crypto.randomUUID(),
-            title: `Page ${pages.length + 1}`,
-            content: "",
-            format: activePage.format
-        };
+        const newPage = createBlankPage(activePage.format);
 
         updateFolio((folio) => ({
             ...folio,
@@ -48,25 +44,8 @@ export default function usePages() {
         []
     );
 
-    /** La page suivante prend sa place, ou la précédente si c'était la dernière. */
     function deleteActivePage() {
-        if (pages.length === 1) return;
-
-        updateFolio((folio) => {
-            const remaining = folio.pages.filter((page) => page.id !== activePageId);
-            const nextIndex = Math.min(activePageIndex, remaining.length - 1);
-
-            const appearances = { ...folio.appearances };
-            delete appearances[getAppearanceKey(targets.sheet(activePageId))];
-
-            return {
-                ...folio,
-                pages: remaining,
-                activePageId: remaining[nextIndex].id,
-                appearances,
-                attachments: folio.attachments.filter(({ pageId }) => pageId !== activePageId),
-            };
-        });
+        updateFolio((folio) => deletePages(folio, [folio.activePageId]));
     }
 
     function goToPreviousPage() {

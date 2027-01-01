@@ -8,8 +8,10 @@ import { formats, type SheetFormat } from "../sheet/formats";
 export type SavedFolio = {
     /** À augmenter si ce type change, pour reconnaître les anciennes sauvegardes. */
     version: 1;
-    /** Contient toujours au moins une page. */
+    /** Pages ouvertes dans Folio. Il y en a toujours au moins une. */
     pages: Page[];
+    /** Pages rangées dans un cours : lisibles dans leurs étapes, mais absentes de Folio. */
+    filedPages: Page[];
     activePageId: string;
     /** Uniquement les apparences modifiées, par cible ("scope:id"). */
     appearances: Record<string, Appearance>;
@@ -22,10 +24,15 @@ export type SavedFolio = {
 export const initialFolio: SavedFolio = {
     version: 1,
     pages: [{ id: "page-1", title: "Page 1", content: "", format: "A6" }],
+    filedPages: [],
     activePageId: "page-1",
     appearances: {},
     attachments: [],
 };
+
+export function createBlankPage(format: SheetFormat = "A6"): Page {
+    return { id: crypto.randomUUID(), title: "Page", content: "", format };
+}
 
 function isObject(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -50,6 +57,10 @@ function readPage(saved: unknown): Page | null {
         // À défaut, le plus grand format : c'est celui qui cache le moins de texte.
         format: isFormat(format) ? format : "A4",
     };
+}
+
+function readPages(saved: unknown): Page[] {
+    return Array.isArray(saved) ? saved.map(readPage).filter((page) => page !== null) : [];
 }
 
 /** Parcourt le modèle et garde les valeurs enregistrées du même type, sinon celles du modèle. */
@@ -110,19 +121,28 @@ export function readSavedFolio(raw: string | null): SavedFolio | null {
         return null;
     }
 
-    if (!isObject(saved) || saved.version !== initialFolio.version || !Array.isArray(saved.pages)) return null;
+    if (!isObject(saved) || saved.version !== initialFolio.version) return null;
 
-    const pages = saved.pages.map(readPage).filter((page) => page !== null);
+    const opened = readPages(saved.pages);
+    const filed = readPages(saved.filedPages).filter(({ id }) => opened.every((page) => page.id !== id));
 
-    if (pages.length === 0) return null;
+    if (opened.length + filed.length === 0) return null;
+
+    const attachments = readAttachments(saved.attachments, [...opened, ...filed]);
+    const isAttached = ({ id }: Page) => attachments.some(({ pageId }) => pageId === id);
+
+    // Rangée sans être jointe à une étape, une page serait introuvable : elle revient dans Folio.
+    const pages = [...opened, ...filed.filter((page) => !isAttached(page))];
+    if (pages.length === 0) pages.push(createBlankPage());
 
     const activePage = pages.find(({ id }) => id === saved.activePageId) ?? pages[0];
 
     return {
         version: initialFolio.version,
         pages,
+        filedPages: filed.filter(isAttached),
         activePageId: activePage.id,
         appearances: readAppearances(saved.appearances),
-        attachments: readAttachments(saved.attachments, pages),
+        attachments,
     };
 }

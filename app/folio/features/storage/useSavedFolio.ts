@@ -27,18 +27,22 @@ function subscribe(onChange: () => void) {
     };
 }
 
-/** Modifie Folio et l'enregistre aussitôt. */
+/** Modifie Folio et l'enregistre aussitôt. Renvoie faux si le navigateur n'a pas pu l'enregistrer. */
 export function updateFolio(change: (current: SavedFolio) => SavedFolio) {
     const folio = change(getFolio());
+    let isSaved = true;
 
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(folio));
     } catch {
         // Stockage plein : la modification reste en mémoire, jusqu'au rechargement.
+        isSaved = false;
     }
 
     cache = { raw: localStorage.getItem(STORAGE_KEY), folio };
     window.dispatchEvent(new Event(CHANGE_EVENT));
+
+    return isSaved;
 }
 
 /** Folio tel qu'il est enregistré dans le navigateur, à jour entre les onglets. */

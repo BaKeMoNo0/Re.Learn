@@ -72,7 +72,7 @@ export default function Folio({ courses }: { courses: CourseOutline[] }) {
         >
             {/* Next demande un Suspense autour des paramètres d'adresse, inconnus au moment du build. */}
             <Suspense fallback={null}>
-                <BackToStep courses={courses} />
+                <BackToStep courses={courses} pageId={activePage.id} />
             </Suspense>
 
             <Zoom zoom={zoom} />

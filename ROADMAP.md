@@ -10,6 +10,7 @@
 | 4. Supprimer et réinitialiser dans Folio | Pouvoir retirer une page et revenir à l'apparence d'origine | Validée |
 | 5. Pages de Folio dans un cours | Joindre des pages à une étape et les y lire | Validée |
 | 6. Aller-retour | Joindre une page depuis Folio, l'ouvrir depuis un cours pour la modifier, revenir | Validée |
+| 7. Sortir les pages finies de Folio | Les ranger dans un cours ou les télécharger, et pouvoir les reprendre | Validée |
 
 ## Plus tard
 
@@ -42,3 +43,15 @@
 - **Pourquoi :** la page n'existe qu'une fois, dans Folio, et le cours montre toujours sa dernière version. Elle ne devient pas une étape, car la progression compte les étapes terminées et serait décalée.
 - **Limite :** modifier la page la change dans toutes les étapes où elle est jointe.
 - **Alternative écartée :** une copie dans le cours, qui figerait la version envoyée mais ferait deux textes à tenir à jour.
+
+### Une page finie est rangée dans le cours, pas copiée (phase 7)
+
+- **Pourquoi :** Folio s'allège, et il n'y a toujours qu'un seul texte à tenir à jour. La page revient dans Folio quand on veut la modifier.
+- **Limite :** une page rangée dans une étape reverrouillée n'est plus visible avant que l'étape soit débloquée à nouveau. Elle reste incluse dans « Tout télécharger ».
+- **Alternative écartée :** passer par un fichier pour mettre une page dans un cours, ce qui ajoute deux manipulations et crée une copie.
+
+### Les pages se téléchargent en JSON (phase 7)
+
+- **Pourquoi :** le fichier garde le texte, l'apparence et les étapes, et peut être réimporté. C'est aussi une première brique pour partager des fiches.
+- **Limite :** il n'est pas fait pour être lu ou imprimé.
+- **Alternative écartée :** le PDF, lisible partout mais impossible à réimporter. Il pourra s'ajouter à côté.
