@@ -1,5 +1,6 @@
 import type { Appearance } from "../appearance/appearance.types";
 import { appearanceDefinitions, isAppearanceScope } from "../appearance/definitions";
+import type { Attachment } from "../attachments/attachment.types";
 import type { Page } from "../pages/page.types";
 import { formats, type SheetFormat } from "../sheet/formats";
 
@@ -12,6 +13,8 @@ export type SavedFolio = {
     activePageId: string;
     /** Uniquement les apparences modifiées, par cible ("scope:id"). */
     appearances: Record<string, Appearance>;
+    /** Pages jointes à des étapes de cours. */
+    attachments: Attachment[];
 };
 
 // Identifiant fixe pour la première page : une valeur aléatoire
@@ -21,6 +24,7 @@ export const initialFolio: SavedFolio = {
     pages: [{ id: "page-1", title: "Page 1", content: "", format: "A6" }],
     activePageId: "page-1",
     appearances: {},
+    attachments: [],
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -78,6 +82,18 @@ function readAppearances(saved: unknown): SavedFolio["appearances"] {
     );
 }
 
+/** Un lien vers une page disparue est ignoré. */
+function readAttachments(saved: unknown, pages: Page[]): Attachment[] {
+    if (!Array.isArray(saved)) return [];
+
+    return saved.filter(isObject).flatMap(({ courseId, stepId, pageId }) =>
+        typeof courseId === "string" && typeof stepId === "string" && typeof pageId === "string"
+            && pages.some(({ id }) => id === pageId)
+            ? [{ courseId, stepId, pageId }]
+            : []
+    );
+}
+
 /**
  * Relit une sauvegarde en réparant ce qui peut l'être : une page ou une couleur
  * abîmée ne doit pas faire perdre le reste. Renvoie null s'il n'y a rien à
@@ -107,5 +123,6 @@ export function readSavedFolio(raw: string | null): SavedFolio | null {
         pages,
         activePageId: activePage.id,
         appearances: readAppearances(saved.appearances),
+        attachments: readAttachments(saved.attachments, pages),
     };
 }

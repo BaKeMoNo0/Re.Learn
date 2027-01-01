@@ -1,11 +1,12 @@
 "use client";
 
 import type { Appearance } from "../appearance/appearance.types";
-import { getBackgroundStyle, getTextStyle } from "../appearance/appearance.utils";
+import { getTextStyle } from "../appearance/appearance.utils";
 import { targets } from "../appearance/targets";
 import { selectionAttributes } from "../editor/selection/selection.dom";
 import { formats } from "./formats";
 import type { SheetFormat } from "./formats";
+import { getSheetStyle } from "./sheet.utils";
 
 type SheetProps = {
     pageId: string;
@@ -22,10 +23,6 @@ export default function Sheet({ pageId, format, zoom, appearance, content, previ
     const currentFormat = formats[format];
     const preview = previewFormat ? formats[previewFormat] : null;
 
-    const backgroundStyle = getBackgroundStyle(
-        appearance.colors.background
-    );
-
     return (
         <div
             {...selectionAttributes(targets.sheet(pageId), "shape")}
@@ -38,16 +35,7 @@ export default function Sheet({ pageId, format, zoom, appearance, content, previ
         >
             <div 
                 style={{
-                    ...backgroundStyle,
-                    color: appearance.colors.color,
-                    borderColor: appearance.colors.borderColor,
-                    
-                    width: currentFormat.width,
-                    height: currentFormat.height,
-                    
-                    padding: appearance.layout.padding,
-                    borderRadius: appearance.layout.borderRadius,
-
+                    ...getSheetStyle(format, appearance),
                     transform: `scale(${zoom / 100})`,
                     transformOrigin: "top center",
                 }}

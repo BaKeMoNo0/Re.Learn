@@ -8,6 +8,8 @@ export type RoadmapStep = {
     /** Ce que l'étape apporte, en un ou deux mots. */
     role: string;
     icon: ReactNode;
+    /** Nombre de fiches personnelles jointes à l'étape. */
+    pageCount: number;
 };
 
 type Props = {
@@ -29,20 +31,36 @@ const circleStyles: Record<NodeState, string> = {
     locked: "border-dashed bg-paper",
 };
 
-function RoadmapNode({ state, icon, name, detail }: {
+function RoadmapNode({ state, icon, name, detail, pageCount = 0 }: {
     state: NodeState;
     icon: ReactNode;
     name: string;
     detail: string;
+    pageCount?: number;
 }) {
+    const pages = `${pageCount} fiche${pageCount > 1 ? "s" : ""}`;
+
     return (
         <span className="flex items-center gap-4 lg:flex-col lg:gap-2 lg:text-center">
-            <span className={`flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-ink text-3xl transition-colors motion-reduce:transition-none ${circleStyles[state]}`}>
+            <span className={`relative flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-ink text-3xl transition-colors motion-reduce:transition-none ${circleStyles[state]}`}>
                 {icon}
+
+                {/* En forme de feuille, pour ne pas être pris pour un numéro d'étape. */}
+                {pageCount > 0 && (
+                    <span
+                        aria-hidden="true"
+                        title={pages}
+                        className="absolute -right-1 -top-1 flex h-9 min-w-7 items-center justify-center rounded-sm
+                                   border-2 border-ink bg-paper px-1 text-base font-medium text-ink"
+                    >
+                        {pageCount}
+                    </span>
+                )}
             </span>
             <span className="bg-paper lg:px-2">
                 <span className="block text-xl font-medium tracking-tight">{name}</span>
                 <span className="block">{detail}</span>
+                {pageCount > 0 && <span className="sr-only">{pages}</span>}
             </span>
         </span>
     );
@@ -77,6 +95,7 @@ export default function Roadmap({ steps, completed, baseHref, goal, reveal, onRe
                     icon={step.icon}
                     name={step.name}
                     detail={step.role}
+                    pageCount={step.pageCount}
                 />
             </Link>
         );

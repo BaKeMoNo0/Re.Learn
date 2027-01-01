@@ -15,6 +15,7 @@ type Props = {
     onNext: () => void;
     onCreate: () => void;
     isBlank: boolean;
+    attachmentCount: number;
     onDelete: () => void;
     format: SheetFormat;
     onFormatChange: (format: SheetFormat) => void;
@@ -29,6 +30,7 @@ export default function PageNavigation({
     onNext,
     onCreate,
     isBlank,
+    attachmentCount,
     onDelete,
     format,
     onFormatChange,
@@ -130,6 +132,7 @@ export default function PageNavigation({
 
             <DeletePageButton
                 isBlank={isBlank}
+                attachmentCount={attachmentCount}
                 disabled={totalPages === 1}
                 onDelete={onDelete}
             />

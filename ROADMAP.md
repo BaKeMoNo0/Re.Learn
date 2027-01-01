@@ -8,8 +8,14 @@
 | 2. Carte en serpentin | Calculer le chemin pour n'importe quel nombre d'étapes | Validée |
 | 3. Sauvegarde de Folio | Retrouver ses pages et leur apparence après un rechargement | Validée |
 | 4. Supprimer et réinitialiser dans Folio | Pouvoir retirer une page et revenir à l'apparence d'origine | Validée |
-| 5. Pages de Folio dans un cours | Joindre des pages à une étape et les y lire | Proposée |
-| 6. Aller-retour | Ouvrir une page dans Folio depuis un cours, la modifier, revenir | Proposée |
+| 5. Pages de Folio dans un cours | Joindre des pages à une étape et les y lire | Validée |
+| 6. Aller-retour | Joindre une page depuis Folio, l'ouvrir depuis un cours pour la modifier, revenir | Proposée |
+
+## Plus tard
+
+- **Partager des fiches**, avec tous les lecteurs ou seulement certains, au choix.
+  - Avec tous : possible sans serveur, en exportant la fiche dans `content/`.
+  - Avec certains : il faut des comptes, un serveur et une base de données.
 
 ## Décisions
 
@@ -30,3 +36,9 @@
 - **Pourquoi :** c'est simple, déjà utilisé pour la progression, et suffisant pour du texte. La sauvegarde est la source unique, ce qui évite que deux onglets s'écrasent.
 - **Limite :** les pages restent dans un seul navigateur, et l'espace est d'environ 5 Mo.
 - **Alternative écartée :** IndexedDB, plus adapté aux images mais plus complexe. À revoir si Folio en accepte.
+
+### Une page est jointe à une étape par un lien (phase 5)
+
+- **Pourquoi :** la page n'existe qu'une fois, dans Folio, et le cours montre toujours sa dernière version. Elle ne devient pas une étape, car la progression compte les étapes terminées et serait décalée.
+- **Limite :** modifier la page la change dans toutes les étapes où elle est jointe.
+- **Alternative écartée :** une copie dans le cours, qui figerait la version envoyée mais ferait deux textes à tenir à jour.

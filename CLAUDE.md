@@ -66,15 +66,16 @@ Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4. Tailwind runs throu
 
 ## Architecture
 
-Two independent areas hang off the home page: `/folio` and `/course`. There is no backend. State is in-memory React state, except course progress and the Folio's pages and appearances, kept in `localStorage`.
+Two areas hang off the home page: `/folio` and `/course`. Courses may import from the Folio, to show its pages; the Folio never imports from `app/course`. There is no backend. State is in-memory React state, except course progress and the Folio's pages and appearances, kept in `localStorage`.
 
 ### Folio (`app/folio`): paged note editor with a customizable interface
 
 `page.tsx` composes the hooks and passes their results down as props; there is no React context or store library.
 
-- **Storage**: `storage/useSavedFolio.ts` is the only access to `localStorage`, and the single source of truth for pages, active page and modified appearances: `usePages` and `useAppearance` read from it and write through `updateFolio`, which saves at once and keeps tabs in sync. Zoom and toolbar positions are not saved. The Folio stays invisible until hydration, since the server doesn't know the saved data.
+- **Storage**: `storage/useSavedFolio.ts` is the only access to `localStorage`, and the single source of truth for pages, active page, modified appearances and attachments: `usePages` and `useAppearance` read from it and write through `updateFolio`, which saves at once and keeps tabs in sync. Zoom and toolbar positions are not saved. The Folio stays invisible until hydration, since the server doesn't know the saved data.
 - **Saved format**: `storage/savedFolio.ts` holds the `SavedFolio` type, the blank Folio and `readSavedFolio`, which repairs what it can: a damaged page or color must not lose the rest. New `Appearance` fields are filled from the definitions, so they need no new `version`. Increase it only for a change that old saves can't be read with, and convert them there, since a rejected save is overwritten by the next edit.
-- **Pages**: `usePages` exposes the page list (content and format) and the active page. There is always an active page. The first page has a fixed id because a random one would break prerendering. Deleting a page also deletes its appearance; the last page can't be deleted.
+- **Pages**: `usePages` exposes the page list (content and format) and the active page. There is always an active page. The first page has a fixed id because a random one would break prerendering. Deleting a page also deletes its appearance and attachments; the last page can't be deleted.
+- **Attachments**: `attachments/` links a page to a course step (`courseId`, `stepId`, `pageId`). It is a link, not a copy: a page exists once and is edited only in the Folio. Renaming a step id in `content/` loses its attachments.
 - **Editor modes**: `useEditorController` holds the mode and selection. In `edit` mode the toolbars act on the active sheet. In `customize` mode they act on whichever element is selected, including the interface itself.
 - **Targets**: `appearance/targets.ts` is the only place element ids are defined. A target (`scope` + `id`) both marks the element in the DOM and keys its appearance.
 - **Selection** goes through DOM attributes, handled only in `editor/selection/selection.dom.ts`: components spread `selectionAttributes(target, type)` (or `selectionIgnore` to opt a subtree out), and a single `onPointerDown` on the Folio root calls `findSelection`.
@@ -83,7 +84,7 @@ Two independent areas hang off the home page: `/folio` and `/course`. There is n
 
 To make a new kind of element customizable: add a definition file, register it in `definitions/index.ts`, add its target to `targets.ts`, then spread `selectionAttributes` on the element and style it with `getAppearance`.
 
-`fitsInFormat` (`sheet.utils.ts`) decides whether text fits a sheet by measuring a hidden textarea. Any style that affects text size must go through `getTextStyle`, shared with `Sheet`, or the measurement drifts from the display.
+`fitsInFormat` (`sheet.utils.ts`) decides whether text fits a sheet by measuring a hidden textarea. Any style that affects text size must go through `getTextStyle`, shared with `Sheet` and `SheetView`, or the measurement drifts from the display. `SheetView` is the read-only sheet: it takes the page as a prop and must not read the storage, so that it can later show shared pages too.
 
 Changing to a format the content doesn't fit goes through `useSheetEditor`: `pendingFormat` opens the dialog (cancel, edit or delete the excess), and `previewFormat` keeps the old format with an outline of the new one until the text fits.
 
@@ -102,6 +103,7 @@ To add a course: create both folders, then register it in `content/courses.ts` a
 - **Content**: each step has `rows` of scenes (`narration`, `question`, `event`, `activity`) that `MangaPage` lays out as comic panels. Array order is the learning order. An activity scene names its component by id.
 - **Hidden answer**: a course's title and answer must stay hidden until every step is done.
 - **Progress**: `_progress/useProgress.ts` is the only access to `localStorage`. It stores, per course id, the number of completed steps and how many of them the map has already animated. Both are `null` until hydration, so locked content is never decided on the server. Renaming a course id loses its saved progress.
+- **Personal pages**: `_components/pages/StepPages.tsx` shows the Folio pages attached to a step, below it, and lets the reader choose them by their first line. The map shows how many a step has.
 - **Roadmap** shows locked steps dashed, and animates the newly unlocked one (keyframes in `globals.css`). `roadmap/serpentine.ts` computes the node positions and the map height for any number of steps.
 
 ### Kept for reuse

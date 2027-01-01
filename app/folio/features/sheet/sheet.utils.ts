@@ -1,8 +1,23 @@
 
 import { formats } from "./formats";
 import type { SheetFormat } from "./formats";
-import { getTextStyle } from "../appearance/appearance.utils";
+import { getBackgroundStyle, getTextStyle } from "../appearance/appearance.utils";
 import type { Appearance } from "../appearance/appearance.types";
+
+/** Style d'une feuille, partagé par l'éditeur (Sheet) et la lecture (SheetView). */
+export function getSheetStyle(format: SheetFormat, { colors, layout }: Appearance) {
+    const { width, height } = formats[format];
+
+    return {
+        ...getBackgroundStyle(colors.background),
+        color: colors.color,
+        borderColor: colors.borderColor,
+        width,
+        height,
+        padding: layout.padding,
+        borderRadius: layout.borderRadius,
+    };
+}
 
 // Mesurer le texte et déterminer ce qui tient dans une page
 

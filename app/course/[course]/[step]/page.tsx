@@ -27,6 +27,7 @@ async function Step({ params }: Props) {
     return (
         <CourseStep
             courseId={course.id}
+            stepId={id}
             index={index}
             isLast={index === course.steps.length - 1}
             name={name}

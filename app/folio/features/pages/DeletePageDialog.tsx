@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 
 type Props = {
+    attachmentCount: number;
     onCancel: () => void;
     onConfirm: () => void;
 };
 
-export default function DeletePageDialog({ onCancel, onConfirm }: Props) {
+export default function DeletePageDialog({ attachmentCount, onCancel, onConfirm }: Props) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
     // showModal garde le focus dans la fenêtre et gère la touche Échap.
@@ -34,6 +35,9 @@ export default function DeletePageDialog({ onCancel, onConfirm }: Props) {
 
             <p className="mt-3 text-sm leading-relaxed">
                 Son texte et son apparence seront perdus.
+                {attachmentCount > 0 && (
+                    ` Elle disparaîtra aussi de ${attachmentCount} étape${attachmentCount > 1 ? "s" : ""} de cours.`
+                )}
             </p>
 
             <div className="mt-6 flex justify-end gap-3">

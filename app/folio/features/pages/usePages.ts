@@ -10,13 +10,14 @@ function setActivePageId(activePageId: string) {
 }
 
 export default function usePages() {
-    const { pages, activePageId } = useSavedFolio();
+    const { pages, activePageId, attachments } = useSavedFolio();
 
     const activePageIndex = pages.findIndex(
         (page) => page.id === activePageId
     );
 
     const activePage = pages[activePageIndex];
+    const attachmentCount = attachments.filter(({ pageId }) => pageId === activePageId).length;
 
     function createPage() {
         const newPage: Page = {
@@ -58,7 +59,13 @@ export default function usePages() {
             const appearances = { ...folio.appearances };
             delete appearances[getAppearanceKey(targets.sheet(activePageId))];
 
-            return { ...folio, pages: remaining, activePageId: remaining[nextIndex].id, appearances };
+            return {
+                ...folio,
+                pages: remaining,
+                activePageId: remaining[nextIndex].id,
+                appearances,
+                attachments: folio.attachments.filter(({ pageId }) => pageId !== activePageId),
+            };
         });
     }
 
@@ -78,6 +85,7 @@ export default function usePages() {
         pages,
         activePage,
         activePageIndex,
+        attachmentCount,
         createPage,
         updatePage,
         deleteActivePage,

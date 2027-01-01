@@ -3,17 +3,19 @@
 import Link from "next/link";
 
 import type { Course } from "@/content/course.types";
+import useAttachments from "../../folio/features/attachments/useAttachments";
 import useProgress from "../_progress/useProgress";
 import Roadmap, { type RoadmapStep } from "./roadmap/Roadmap";
 
 type Props = {
     course: Omit<Course, "steps">;
-    steps: RoadmapStep[];
+    steps: Omit<RoadmapStep, "pageCount">[];
 };
 
 /** Page d'un cours : sa question, la carte des étapes, puis le titre et la réponse une fois terminé. */
 export default function CourseMap({ course, steps }: Props) {
     const { completed, revealed, markRevealed, reset } = useProgress(course.id);
+    const { getAttachedPageIds } = useAttachments();
     const count = completed ?? 0;
     const isFinished = count >= steps.length;
 
@@ -61,7 +63,10 @@ export default function CourseMap({ course, steps }: Props) {
 
             <div className="mx-auto mt-14 max-w-6xl">
                 <Roadmap
-                    steps={steps}
+                    steps={steps.map((step) => ({
+                        ...step,
+                        pageCount: getAttachedPageIds({ courseId: course.id, stepId: step.id }).length,
+                    }))}
                     completed={count}
                     baseHref={`/course/${course.id}`}
                     goal={course.title}

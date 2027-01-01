@@ -4,9 +4,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import useProgress from "../_progress/useProgress";
+import StepPages from "./pages/StepPages";
 
 type Props = {
     courseId: string;
+    stepId: string;
     index: number;
     isLast: boolean;
     name: string;
@@ -21,7 +23,7 @@ type Props = {
 const speedLines =
     "bg-[repeating-conic-gradient(from_0deg_at_72%_50%,color-mix(in_srgb,var(--ink)_16%,transparent)_0deg_1.2deg,transparent_1.2deg_6deg)]";
 
-export default function CourseStep({ courseId, index, isLast, name, date, finding, icon, children }: Props) {
+export default function CourseStep({ courseId, stepId, index, isLast, name, date, finding, icon, children }: Props) {
     const { completed, completeStep } = useProgress(courseId);
     const courseHref = `/course/${courseId}`;
 
@@ -69,6 +71,8 @@ export default function CourseStep({ courseId, index, isLast, name, date, findin
                                     : isLast ? "Découvrir le titre du cours" : "Terminer et débloquer la suite"}
                             </Link>
                         </footer>
+
+                        <StepPages courseId={courseId} stepId={stepId} />
                     </article>
                 )}
             </div>

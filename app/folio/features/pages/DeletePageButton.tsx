@@ -4,20 +4,22 @@ import { useState } from "react";
 import DeletePageDialog from "./DeletePageDialog";
 
 type Props = {
-    /** Une page vierge est supprimée sans confirmation. */
     isBlank: boolean;
+    /** Nombre d'étapes de cours auxquelles la page est jointe. */
+    attachmentCount: number;
     disabled: boolean;
     onDelete: () => void;
 };
 
-export default function DeletePageButton({ isBlank, disabled, onDelete }: Props) {
+export default function DeletePageButton({ isBlank, attachmentCount, disabled, onDelete }: Props) {
     const [isConfirming, setIsConfirming] = useState(false);
+    const hasNothingToLose = isBlank && attachmentCount === 0;
 
     return (
         <>
             <button
                 type="button"
-                onClick={() => (isBlank ? onDelete() : setIsConfirming(true))}
+                onClick={() => (hasNothingToLose ? onDelete() : setIsConfirming(true))}
                 disabled={disabled}
                 aria-label="Supprimer la page"
                 title="Supprimer la page"
@@ -39,7 +41,11 @@ export default function DeletePageButton({ isBlank, disabled, onDelete }: Props)
             </button>
 
             {isConfirming && (
-                <DeletePageDialog onCancel={() => setIsConfirming(false)} onConfirm={onDelete} />
+                <DeletePageDialog
+                    attachmentCount={attachmentCount}
+                    onCancel={() => setIsConfirming(false)}
+                    onConfirm={onDelete}
+                />
             )}
         </>
     );

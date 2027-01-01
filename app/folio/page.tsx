@@ -29,6 +29,7 @@ export default function Folio() {
         pages,
         activePage,
         activePageIndex,
+        attachmentCount,
         createPage,
         updatePage,
         deleteActivePage,
@@ -90,6 +91,7 @@ export default function Folio() {
                     onPrevious={goToPreviousPage}
                     onNext={goToNextPage}
                     onCreate={createPage}
+                    attachmentCount={attachmentCount}
                     onDelete={deleteActivePage}
                     onPageChange={updatePage}
                 />
